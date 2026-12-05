@@ -38,65 +38,124 @@
 
   <style>
     :root {
-      --bg-page: #F4F7F4;
-      --bg-surface: #FFFFFF;
-      --bg-soft: #F1F5F2;
-      --bg-glass: rgba(255, 255, 255, 0.94);
-      --border-subtle: #E2E8F0;
+      --bg: #F4F7F4;
+      --surface: #FFFFFF;
+      --soft: #F1F5F2;
+      --glass: rgba(255, 255, 255, 0.96);
+      --border: #E2E8F0;
+      --brand: #1B4332;
+      --brand-hover: #2D6A4F;
+      --text: #0F172A;
       --text-heading: #0D2B1D;
-      --text-body: #1E293B;
-      --text-muted: #64748B;
+      --muted: #475569;
       --accent: #15803D;
-      --accent-hover: #166534;
-      --shadow-card: 0 4px 20px rgba(13, 43, 29, 0.06);
-      --shadow-float: 0 12px 32px rgba(13, 43, 29, 0.14);
+      --demo-bg: #FEF3C7;
+      --demo-border: #F59E0B;
+      --demo-text: #78350F;
+      --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.08);
+      --shadow-float: 0 10px 30px rgba(15, 23, 42, 0.14);
     }
 
-    html.dark {
-      --bg-page: #0B1410;
-      --bg-surface: #172820;
-      --bg-soft: #121F19;
-      --bg-glass: rgba(18, 31, 25, 0.94);
-      --border-subtle: #233B30;
+    html.dark,
+    html[data-theme="dark"] {
+      --bg: #0A120E;
+      --surface: #111D18;
+      --soft: #172820;
+      --glass: rgba(17, 29, 24, 0.95);
+      --border: #233B30;
+      --brand: #2D6A4F;
+      --brand-hover: #40916C;
+      --text: #F1F5F9;
       --text-heading: #ECFDF5;
-      --text-body: #D1FAE5;
-      --text-muted: #94A3B8;
-      --accent: #22C55E;
-      --accent-hover: #16A34A;
+      --muted: #94A3B8;
+      --accent: #34D399;
+      --demo-bg: #2B2111;
+      --demo-border: #78350F;
+      --demo-text: #FDE68A;
       --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
-      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background-color: var(--bg-page);
-      color: var(--text-body);
+      background-color: var(--bg);
+      color: var(--text);
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    /* Theme Utility Classes */
-    .t-surface { background-color: var(--bg-surface); border-color: var(--border-subtle); }
-    .t-soft { background-color: var(--bg-soft); border-color: var(--border-subtle); }
-    .t-glass { background-color: var(--bg-glass); border-color: var(--border-subtle); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-    .t-heading { color: var(--text-heading); }
-    .t-body { color: var(--text-body); }
-    .t-muted { color: var(--text-muted); }
-    .t-border { border-color: var(--border-subtle); }
-    .t-accent { color: var(--accent); }
-    .t-btn-primary { background-color: var(--accent); color: #FFFFFF; }
-    .t-btn-primary:hover { background-color: var(--accent-hover); }
-    .t-shadow { box-shadow: var(--shadow-card); }
-    .t-shadow-float { box-shadow: var(--shadow-float); }
+    /* Core Theme Utility Classes (Rock-solid, zero-transparency bugs) */
+    .t-surface {
+      background-color: var(--surface) !important;
+      border-color: var(--border) !important;
+      color: var(--text);
+    }
+    .t-soft {
+      background-color: var(--soft) !important;
+      border-color: var(--border) !important;
+      color: var(--text);
+    }
+    .t-glass {
+      background-color: var(--glass) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: var(--border) !important;
+      color: var(--text);
+    }
+    .t-border {
+      border-color: var(--border) !important;
+    }
+    .t-heading {
+      color: var(--text-heading) !important;
+    }
+    .t-body {
+      color: var(--text) !important;
+    }
+    .t-muted {
+      color: var(--muted) !important;
+    }
+    .t-accent {
+      color: var(--accent) !important;
+    }
+    .t-shadow {
+      box-shadow: var(--shadow-card) !important;
+    }
+    .t-shadow-float {
+      box-shadow: var(--shadow-float) !important;
+    }
+    .t-btn-primary {
+      background-color: var(--brand) !important;
+      color: #FFFFFF !important;
+      border-color: transparent !important;
+    }
+    .t-btn-primary:hover {
+      background-color: var(--brand-hover) !important;
+    }
+    .t-demo-bar {
+      background-color: var(--demo-bg);
+      border-bottom: 1px solid var(--demo-border);
+      color: var(--demo-text);
+      min-height: 32px;
+    }
+    .t-role-active {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+    html.dark .t-role-active,
+    html[data-theme="dark"] .t-role-active {
+      background-color: #1B4332 !important;
+      color: #FFFFFF !important;
+    }
 
-    /* Map Container Explicit Height */
+    /* Map Container Explicit Height (64px navbar + 32px demo notice bar) */
     #map-wrapper {
       position: relative;
       width: 100%;
-      height: calc(100vh - 64px);
+      height: calc(100vh - 96px);
       min-height: 520px;
       background-color: #0D1F17;
     }
@@ -112,25 +171,41 @@
       border: none !important;
     }
     .leaflet-control-zoom {
-      border: 1px solid var(--border-subtle) !important;
+      border: 1px solid var(--border) !important;
       border-radius: 12px !important;
       overflow: hidden;
       box-shadow: var(--shadow-float) !important;
-      margin-bottom: 72px !important;
-      margin-right: 16px !important;
+      margin-bottom: 84px !important;
+      margin-right: 14px !important;
     }
     .leaflet-control-zoom a {
-      background-color: var(--bg-surface) !important;
+      background-color: var(--surface) !important;
       color: var(--text-heading) !important;
-      border-bottom-color: var(--border-subtle) !important;
+      border-bottom-color: var(--border) !important;
     }
     .leaflet-control-zoom a:hover {
-      background-color: var(--bg-soft) !important;
+      background-color: var(--soft) !important;
+    }
+    /* Always-visible, high-contrast map attribution in Light & Dark modes */
+    .leaflet-control-attribution {
+      background-color: var(--glass) !important;
+      color: var(--text-heading) !important;
+      border-top: 1px solid var(--border) !important;
+      border-left: 1px solid var(--border) !important;
+      border-top-left-radius: 10px !important;
+      padding: 3px 10px !important;
+      font-size: 10.5px !important;
+      backdrop-filter: blur(8px);
+      z-index: 25 !important;
+    }
+    .leaflet-control-attribution a {
+      color: var(--accent) !important;
+      font-weight: 600;
     }
     .leaflet-tooltip.eco-tooltip {
-      background: var(--bg-surface);
+      background: var(--surface);
       color: var(--text-heading);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 6px 10px;
       font-family: 'Inter', sans-serif;
@@ -138,7 +213,7 @@
       box-shadow: var(--shadow-float);
     }
     .leaflet-tooltip.eco-tooltip::before {
-      border-top-color: var(--bg-surface);
+      border-top-color: var(--surface);
     }
 
     /* Safe Inner Marker Animations (Only applied to child elements) */
@@ -236,7 +311,7 @@
       transition: background-color 0.16s ease, box-shadow 0.16s ease;
     }
     .ledger-row:hover {
-      background-color: var(--bg-soft);
+      background-color: var(--soft);
       box-shadow: inset 3px 0 0 var(--accent);
     }
 
@@ -279,7 +354,7 @@
         </div>
         <div>
           <div class="font-serif font-bold text-lg leading-none t-heading">EcoPulse India</div>
-          <div class="text-[10.5px] font-medium t-muted tracking-wide mt-0.5">National Environmental Watch</div>
+          <div class="text-[10.5px] font-medium t-muted tracking-wide mt-0.5">24-City Environmental Prototype</div>
         </div>
       </div>
 
@@ -296,10 +371,10 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Citizen / Official Mode Toggle -->
+        <!-- Citizen / Official (Demo) Mode Toggle -->
         <div class="hidden sm:inline-flex items-center t-soft border rounded-full p-0.5 text-xs">
-          <button onclick="setOfficialMode(false)" id="role-citizen" class="px-3 py-1 rounded-full t-surface font-semibold t-heading shadow-xs transition-all">Citizen</button>
-          <button onclick="setOfficialMode(true)" id="role-official" class="px-3 py-1 rounded-full t-muted font-medium transition-all">Official</button>
+          <button onclick="setOfficialMode(false)" id="role-citizen" class="px-3 py-1 rounded-full t-role-active font-semibold transition-all">Citizen</button>
+          <button onclick="setOfficialMode(true)" id="role-official" class="px-3 py-1 rounded-full t-muted font-medium transition-all">Official (Demo)</button>
         </div>
         <button onclick="toggleOfficialMode()" id="role-mobile-btn" class="sm:hidden px-2.5 py-1.5 rounded-full t-soft border text-[11px] font-semibold t-heading">Citizen</button>
 
@@ -317,6 +392,12 @@
       </div>
     </div>
   </header>
+
+  <!-- ==================== VISIBLE DEMO DATA NOTICE BAR (32px) ==================== -->
+  <div class="t-demo-bar w-full px-4 py-1 text-[11px] sm:text-xs font-medium text-center flex items-center justify-center gap-2">
+    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold uppercase tracking-wider shrink-0">Demo Data</span>
+    <span>24-city prototype using simulated environmental records stored in your browser. Not connected to live municipal systems or real-time sensors.</span>
+  </div>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 h-14 t-surface border-t flex items-center justify-around px-2">
@@ -418,6 +499,10 @@
               <div class="text-[9.5px] t-muted">Likes</div>
             </div>
           </div>
+          <button onclick="openCityAiBrief()" class="w-full py-2 px-3 rounded-xl t-btn-primary text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all">
+            <span>✨</span>
+            <span>AI City Brief</span>
+          </button>
         </div>
       </div>
 
@@ -467,13 +552,13 @@
         <span>Field Explorer</span>
       </button>
 
-      <!-- Bottom-Right Map Style Switcher Pill -->
-      <div class="absolute bottom-16 lg:bottom-5 right-4 z-20 t-glass border rounded-full p-1 t-shadow-float flex items-center gap-1 text-[11px] font-semibold">
-        <button onclick="setMapStyle('satellite')" id="mstyle-satellite" class="px-3 py-1.5 rounded-full t-btn-primary transition-all">Satellite</button>
-        <button onclick="setMapStyle('streets')" id="mstyle-streets" class="px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all">Streets</button>
-        <button onclick="setMapStyle('terrain')" id="mstyle-terrain" class="px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all">Terrain</button>
-        <button onclick="setMapStyle('dark')" id="mstyle-dark" class="px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all">Dark</button>
-        <button onclick="setMapStyle('vector')" id="mstyle-vector" class="px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all">Vector</button>
+      <!-- Bottom-Right Map Style Switcher Pill (positioned cleanly above attribution bar) -->
+      <div class="absolute bottom-[70px] lg:bottom-[34px] right-[14px] z-20 t-glass border rounded-xl p-1 t-shadow-float flex items-center gap-1 text-[11px] font-semibold">
+        <button onclick="setMapStyle('satellite')" id="mstyle-satellite" class="px-3 py-1.5 rounded-lg t-btn-primary transition-all">Satellite</button>
+        <button onclick="setMapStyle('streets')" id="mstyle-streets" class="px-3 py-1.5 rounded-lg t-muted hover:t-heading transition-all">Streets</button>
+        <button onclick="setMapStyle('terrain')" id="mstyle-terrain" class="px-3 py-1.5 rounded-lg t-muted hover:t-heading transition-all">Terrain</button>
+        <button onclick="setMapStyle('dark')" id="mstyle-dark" class="px-3 py-1.5 rounded-lg t-muted hover:t-heading transition-all">Dark</button>
+        <button onclick="setMapStyle('vector')" id="mstyle-vector" class="px-3 py-1.5 rounded-lg t-muted hover:t-heading transition-all">Vector</button>
       </div>
     </div>
   </main>
@@ -487,13 +572,13 @@
       <div class="absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 flex flex-col justify-end pb-8 text-white">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div class="space-y-2 max-w-2xl">
-            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-mono uppercase tracking-wider">National Conservation Telemetry</span>
-            <h1 class="font-serif font-bold text-3xl sm:text-4xl leading-tight">India Environmental Impact &amp; Action Index</h1>
-            <p class="text-sm text-emerald-100/85">Real-time citizen reporting, AI severity triage, and municipal remediation across 24 major Indian cities.</p>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-mono uppercase tracking-wider">24-City Prototype · Simulated Dataset</span>
+            <h1 class="font-serif font-bold text-3xl sm:text-4xl leading-tight">EcoPulse 24-City Impact &amp; Action Index</h1>
+            <p class="text-sm text-emerald-100/85">Prototype citizen reporting dashboard with rule-based severity suggestions and simulated action tracking across 24 Indian cities.</p>
           </div>
           <div class="shrink-0">
             <select id="analytics-city-filter" onchange="renderAnalytics()" class="h-10 px-4 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white text-xs font-semibold focus:outline-none cursor-pointer">
-              <option value="ALL" class="text-slate-900">All India (24 Cities)</option>
+              <option value="ALL" class="text-slate-900">All 24 Prototype Cities</option>
             </select>
           </div>
         </div>
@@ -507,9 +592,9 @@
   <section id="view-duplicates" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-20 space-y-6 view-enter">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <span class="text-[11px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-semibold">1.5 km Haversine Spatial Clustering</span>
+        <span class="text-[11px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-semibold">1.5 km Haversine Spatial Clustering (Demo Rule)</span>
         <h1 class="font-serif font-bold text-2xl sm:text-3xl t-heading mt-1">Flagged Duplicate Complaint Clusters</h1>
-        <p class="text-xs sm:text-sm t-muted mt-1">Nearby citizen reports of the same environmental hazard are automatically grouped to prevent redundant municipal dispatch.</p>
+        <p class="text-xs sm:text-sm t-muted mt-1">Nearby citizen reports of the same environmental hazard are grouped by distance to demonstrate duplicate consolidation.</p>
       </div>
       <div id="dup-actions-bar" class="shrink-0"></div>
     </div>
@@ -520,8 +605,8 @@
   <section id="view-ledger" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-20 space-y-5 view-enter">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="font-serif font-bold text-2xl sm:text-3xl t-heading">National Action Ledger</h1>
-        <p class="text-xs sm:text-sm t-muted mt-1">Auditable registry of all citizen-reported environmental issues and civic remediation stages.</p>
+        <h1 class="font-serif font-bold text-2xl sm:text-3xl t-heading">24-City Action Ledger (Demo)</h1>
+        <p class="text-xs sm:text-sm t-muted mt-1">Filterable prototype registry of simulated citizen reports, verification details, and remediation stages.</p>
       </div>
       <button onclick="exportLedgerCSV()" class="h-10 px-5 rounded-full t-btn-primary text-xs font-semibold shadow-sm flex items-center gap-2 self-start sm:self-auto">
         <span>⬇</span>
@@ -567,7 +652,7 @@
               <th class="px-5 py-3 font-semibold">Locality &amp; City</th>
               <th class="px-5 py-3 font-semibold">Issue &amp; Category</th>
               <th class="px-5 py-3 font-semibold">Severity</th>
-              <th class="px-5 py-3 font-semibold">Status</th>
+              <th class="px-5 py-3 font-semibold">Status &amp; Verification</th>
               <th class="px-5 py-3 font-semibold">Support / Likes</th>
               <th class="px-5 py-3 font-semibold text-right">Actions</th>
             </tr>
@@ -594,7 +679,7 @@
       <div class="px-6 py-4 border-b t-border flex items-center justify-between">
         <div>
           <h2 class="font-serif font-bold text-lg t-heading">Report Environmental Issue</h2>
-          <p class="text-[11px] t-muted">AI auto-tags severity &amp; checks 1.5 km Haversine duplicates in real time.</p>
+          <p class="text-[11px] t-muted">Demo prototype: keyword-rule severity suggestion &amp; 1.5 km Haversine duplicate check.</p>
         </div>
         <button onclick="closeReportModal()" class="w-8 h-8 rounded-full t-soft border flex items-center justify-center text-sm t-heading">✕</button>
       </div>
@@ -632,22 +717,23 @@
 
         <div>
           <label class="block font-semibold t-heading mb-1">Detailed Description</label>
-          <textarea id="rep-desc" rows="3" required oninput="runLiveAnalysis()" placeholder="Describe hazards (keywords like toxic, chemical, dead fish, fire, hospital, smoke, sewage trigger higher AI severity)..." class="w-full p-3 rounded-xl t-soft border t-body focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          <textarea id="rep-desc" rows="3" required oninput="runLiveAnalysis()" placeholder="Describe hazards (keywords like toxic, chemical, dead fish, fire, hospital, smoke, sewage trigger higher demo severity rules)..." class="w-full p-3 rounded-xl t-soft border t-body focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
         </div>
 
-        <!-- Live AI Severity Auto-Tagger Box -->
-        <div class="t-soft border rounded-xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
+        <!-- Rule-Based Severity Suggestion (Demo) Box -->
+        <div class="t-soft border rounded-xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
             <span class="font-semibold t-heading flex items-center gap-1.5">
-              <span>⚡</span> AI Severity Auto-Tagger
+              <span>⚡</span> Rule-Based Severity Suggestion (Demo)
             </span>
-            <span id="ai-sev-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">Medium · 74%</span>
+            <span id="ai-sev-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">Medium (Rule)</span>
           </div>
-          <div id="ai-sev-signals" class="text-[11px] t-muted">Type details above to analyze environmental hazard signals.</div>
+          <div class="text-[10.5px] t-muted">Suggested by a client-side keyword rule (demo logic, not a live ML model).</div>
+          <div id="ai-sev-signals" class="text-[11px] t-body font-medium">Type details above to test keyword severity rules.</div>
         </div>
 
-        <!-- Live 1.5 km Haversine Duplicate Detector Banner -->
-        <div id="dup-warning-box" class="hidden rounded-xl p-3.5 bg-amber-500/15 border border-amber-500/40 space-y-2">
+        <!-- 1.5 km Haversine Duplicate Detector Banner -->
+        <div id="dup-warning-box" class="hidden rounded-xl p-3.5 bg-amber-500/10 border border-amber-500/35 space-y-2">
           <div class="font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
             <span>⚑</span> Potential Duplicate Detected Within 1.5 km
           </div>
@@ -672,6 +758,33 @@
           <button type="submit" class="h-9 px-5 rounded-full t-btn-primary font-semibold shadow-sm">Submit Report</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== AI CITY BRIEF MODAL ==================== -->
+  <div id="city-ai-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="t-surface border rounded-2xl w-full max-w-2xl t-shadow-float overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b t-border flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="city-ai-title" class="font-serif font-bold text-lg t-heading">AI City Environmental Brief</h2>
+            <span id="city-ai-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Structured Brief</span>
+          </div>
+          <p id="city-ai-subtitle" class="text-[11px] t-muted mt-0.5">City-wide problem synthesis &amp; prioritized action roadmap</p>
+        </div>
+        <button onclick="closeCityAiBrief()" class="w-8 h-8 rounded-full t-soft border flex items-center justify-center text-sm t-heading hover:border-emerald-500">✕</button>
+      </div>
+      <div id="city-ai-body" class="p-6 max-h-[75vh] overflow-y-auto space-y-4 text-xs"></div>
+      <div class="px-6 py-3.5 border-t t-border flex items-center justify-between gap-2 t-soft">
+        <span id="city-ai-agency" class="text-[11px] t-muted font-medium"></span>
+        <div class="flex items-center gap-2">
+          <button onclick="generateLiveCityAiBrief()" id="city-ai-gen-btn" class="h-9 px-4 rounded-full t-btn-primary text-xs font-semibold flex items-center gap-1.5 shadow-xs">
+            <span>✨</span>
+            <span>Generate Live Gemini AI Brief</span>
+          </button>
+          <button onclick="closeCityAiBrief()" class="h-9 px-4 rounded-full t-surface border text-xs font-semibold t-heading">Close</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -743,6 +856,474 @@
       try {
         localStorage.setItem('ecopulse_likes', JSON.stringify(Array.from(savedLikes)));
       } catch (e) {}
+    }
+
+    // =========================================================================
+    // 1B. AI LOCALITY ANALYSIS ENGINE (GEMINI API + STRUCTURED FALLBACK + CACHE)
+    // =========================================================================
+    const CITY_AUTHORITIES = {
+      BLR: 'BBMP (Bruhat Bengaluru Mahanagara Palike) & KSPCB (Karnataka State Pollution Control Board)',
+      DEL: 'MCD (Municipal Corporation of Delhi) & DPCC (Delhi Pollution Control Committee)',
+      MUM: 'BMC (Brihanmumbai Municipal Corporation) & MPCB (Maharashtra Pollution Control Board)',
+      CHE: 'GCC (Greater Chennai Corporation) & TNPCB (Tamil Nadu Pollution Control Board)',
+      HYD: 'GHMC (Greater Hyderabad Municipal Corporation) & TSPCB (Telangana Pollution Control Board)',
+      PUN: 'PMC (Pune Municipal Corporation) & MPCB (Maharashtra Pollution Control Board)',
+      KOL: 'KMC (Kolkata Municipal Corporation) & WBPCB (West Bengal Pollution Control Board)',
+      AMD: 'AMC (Ahmedabad Municipal Corporation) & GPCB (Gujarat Pollution Control Board)',
+      SUR: 'SMC (Surat Municipal Corporation) & GPCB (Gujarat Pollution Control Board)',
+      JAI: 'JMC (Jaipur Municipal Corporation) & RSPCB (Rajasthan State Pollution Control Board)',
+      LKO: 'LMC (Lucknow Municipal Corporation) & UPPCB (Uttar Pradesh Pollution Control Board)',
+      KOC: 'Kochi Municipal Corporation & KSPCB (Kerala State Pollution Control Board)',
+      IND: 'IMC (Indore Municipal Corporation) & MPPCB (Madhya Pradesh Pollution Control Board)',
+      KAN: 'KMC (Kanpur Nagar Nigam) & UPPCB (Uttar Pradesh Pollution Control Board)',
+      BHO: 'BMC (Bhopal Municipal Corporation) & MPPCB (Madhya Pradesh Pollution Control Board)',
+      NAG: 'NMC (Nagpur Municipal Corporation) & MPCB (Maharashtra Pollution Control Board)',
+      VAD: 'VMC (Vadodara Municipal Corporation) & GPCB (Gujarat Pollution Control Board)',
+      GUW: 'GMC (Guwahati Municipal Corporation) & PCBA (Pollution Control Board Assam)',
+      CHD: 'MCC (Municipal Corporation Chandigarh) & CPCC (Chandigarh Pollution Control Committee)',
+      VIZ: 'GVMC (Greater Visakhapatnam Municipal Corporation) & APPCB (Andhra Pradesh PCB)',
+      PAT: 'PMC (Patna Municipal Corporation) & BSPCB (Bihar State Pollution Control Board)',
+      CBE: 'CCMC (Coimbatore City Municipal Corporation) & TNPCB (Tamil Nadu PCB)',
+      BBI: 'BMC (Bhubaneswar Municipal Corporation) & OSPCB (Odisha State Pollution Control Board)',
+      TRV: 'Thiruvananthapuram Corporation & KSPCB (Kerala State Pollution Control Board)'
+    };
+
+    const CATEGORY_REMEDIATION = {
+      'Water Pollution': {
+        impact: 'Threatens aquatic ecosystems, contaminates groundwater recharge zones, and creates vector-borne health risks for nearby residents.',
+        rootCauses: ['Untreated domestic sewage bypassing local STP capacity', 'Unauthorized industrial or commercial wastewater inlets', 'Accumulated solid waste choking natural lake/river aeration'],
+        immediate: 'Deploy floating trash booms, isolate active raw sewage inlets with temporary diversion bunds, and issue public water-contact advisories.',
+        shortTerm: 'Audit and seal illegal effluent outfalls, desilt feeder channels, and commission modular decentralized STPs (1–5 MLD) at major entry points.',
+        longTerm: 'Restore wetland buffer zones with phytoremediation reed beds, enforce real-time DO/BOD sensor telemetry, and mandate zero-liquid-discharge (ZLD) for nearby units.',
+        citizen: 'Avoid dumping household waste into storm drains, report foaming or fish-kill events with geo-tagged photos, and join local lake-steward monitoring groups.',
+        timeline: '4–16 weeks for containment & outfall sealing'
+      },
+      'Air & Smog': {
+        impact: 'Elevates PM2.5/PM10 exposure, aggravating respiratory and cardiovascular illness—especially among children, seniors, and outdoor workers.',
+        rootCauses: ['Open burning of municipal, horticultural, or industrial waste', 'Uncontrolled construction dust and unpaved road shoulders', 'Concentrated vehicular idling and diesel generator exhaust'],
+        immediate: 'Deploy anti-smog water misting guns, extinguish active waste fires immediately, and halt non-compliant dust-generating excavation.',
+        shortTerm: 'Enforce green-net barriers and wheel-washing at construction sites, penalize open burning via ward patrols, and mechanically sweep arterial roads.',
+        longTerm: 'Expand urban green-belt dust buffers, transition local commercial fleets to EVs, and install hyper-local AQI monitors linked to ward-level Graded Response Action Plans.',
+        citizen: 'Report open waste burning immediately, use N95 masks during peak smog hours, carpool or use public transit, and avoid burning dry leaves.',
+        timeline: '1–6 weeks for immediate suppression & enforcement'
+      },
+      'Illegal Dumping': {
+        impact: 'Generates toxic leachate that seeps into soil and groundwater, emits methane/odors, and attracts disease-carrying pests.',
+        rootCauses: ['Gaps in door-to-door segregated waste collection', 'Night-time dumping of C&D debris or biomedical/e-waste by private haulers', 'Lack of CCTV surveillance and perimeter fencing at vulnerable vacant plots'],
+        immediate: 'Clear hazardous biomedical/e-waste using authorized handlers, cordon off the dump site, and deploy emergency municipal compactor trucks.',
+        shortTerm: 'Install solar CCTV cameras with ANPR for dumping vehicles, levy heavy spot fines, and establish a local Material Recovery Facility (MRF) drop-off point.',
+        longTerm: 'Enforce 100% source segregation with QR-tracked waste collection, bio-mine legacy waste mounds, and convert reclaimed plots into fenced community pocket parks.',
+        citizen: 'Segregate wet, dry, and hazardous waste at home, photograph dumping vehicle license plates safely, and support ward-level zero-waste drives.',
+        timeline: '2–8 weeks for clearance & surveillance setup'
+      },
+      'Deforestation': {
+        impact: 'Accelerates local urban heat island effects, degrades air filtration, destroys urban biodiversity corridors, and increases stormwater runoff.',
+        rootCauses: ['Unauthorized tree felling for real-estate or commercial encroachment', 'Lack of updated ward-level tree census and GIS boundary markers', 'Weak compensatory plantation survival tracking'],
+        immediate: 'Issue an immediate stop-work order, document felled stumps with GPS coordinates, and file an enforcement notice under the state Tree Preservation Act.',
+        shortTerm: 'Demarcate greenbelt/wetland boundaries with permanent pillars, prosecute violators, and initiate 10:1 native-species compensatory plantation.',
+        longTerm: 'Publish a public GIS tree census, establish community-managed urban Miyawaki micro-forests, and integrate canopy protection into local zoning approvals.',
+        citizen: 'Verify felling permits before trees are cut, adopt and water newly planted native saplings, and participate in ward tree-census mapping.',
+        timeline: '1–4 weeks for legal halt; 6–12 months for canopy recovery'
+      },
+      'Industrial Effluent': {
+        impact: 'Introduces heavy metals, solvents, and acidic/alkaline chemicals into local drains, posing acute toxicity risks to soil, water, and public health.',
+        rootCauses: ['Bypassing of Effluent Treatment Plants (ETPs) to cut operating costs', 'Overloaded Common Effluent Treatment Plants (CETPs) in industrial estates', 'Unregulated night-time tanker discharge into open nallahs'],
+        immediate: 'Collect legally admissible water/sludge samples, trace the discharge pipe to the source unit, and issue immediate show-cause/closure directions.',
+        shortTerm: 'Mandate Online Continuous Effluent Monitoring Systems (OCEMS) connected to SPCB servers, upgrade CETP capacity, and GPS-track hazardous waste tankers.',
+        longTerm: 'Enforce strict Zero Liquid Discharge (ZLD) compliance, conduct quarterly third-party environmental audits, and incentivize cleaner production technologies.',
+        citizen: 'Never touch or inhale fumes from colored/chemical drains, log discharge timestamps (especially night hours), and escalate patterns to SPCB helplines.',
+        timeline: '2–10 weeks for sampling, tracing & ETP enforcement'
+      },
+      'Noise & Heat': {
+        impact: 'Causes chronic sleep disruption, elevated stress/hypertension, and dangerous heat-stress exposure during peak afternoon hours.',
+        rootCauses: ['Unshielded commercial DG sets, late-night industrial/construction activity', 'Dense concrete/asphalt surfaces with minimal shade canopy', 'Unregulated vehicular honking in congested mixed-use corridors'],
+        immediate: 'Enforce night-time decibel limits (10 PM–6 AM), inspect acoustic enclosures on DG sets, and set up shaded hydration points in heat-stressed pockets.',
+        shortTerm: 'Declare silent zones near schools/hospitals, install roadside noise barriers, and apply high-albedo cool-roof coatings on public buildings.',
+        longTerm: 'Create shaded pedestrian corridors with native avenue trees, mandate permeable pavements, and integrate ward-level Heat Action Plans.',
+        citizen: 'Log decibel readings using mobile apps during peak violations, avoid unnecessary honking, and support cool-roof & terrace-gardening initiatives.',
+        timeline: '2–6 weeks for acoustic enforcement; 3–9 months for cooling'
+      },
+      'Drainage & Flooding': {
+        impact: 'Triggers urban flash flooding, sewage backflow into homes, waterborne disease outbreaks, and severe traffic/infrastructure disruption.',
+        rootCauses: ['Siltation and plastic-waste blockages inside arterial storm drains', 'Encroachments over natural raja kaluves / stormwater channels', 'Cross-connection of raw sewage lines into rainwater drains'],
+        immediate: 'Deploy high-pressure jetting and desilting machines, install temporary dewatering pumps at low-lying bottlenecks, and clear grate blockages.',
+        shortTerm: 'Map and disconnect illegal sewage-to-stormwater cross-connections, install trash-trap screens at drain junctions, and repair collapsed culverts.',
+        longTerm: 'Remove channel encroachments, build sponge-city recharge wells and bioswales, and deploy ultrasonic water-level sensors for early flood alerts.',
+        citizen: 'Keep street drain grates clear of plastic litter, install rainwater harvesting pits at home, and report blocked culverts before monsoon onset.',
+        timeline: '1–8 weeks for desilting & culvert clearance'
+      }
+    };
+
+    let aiAnalysisCache = {};
+    let cityAiCache = {};
+
+    function loadAiCache() {
+      try {
+        const raw = localStorage.getItem('ecopulse_ai_cache');
+        if (raw) aiAnalysisCache = JSON.parse(raw);
+      } catch (e) { aiAnalysisCache = {}; }
+    }
+
+    function persistAiCache() {
+      try {
+        localStorage.setItem('ecopulse_ai_cache', JSON.stringify(aiAnalysisCache));
+      } catch (e) {}
+    }
+
+    function getCityAuthority(cityId, cityName, stateName) {
+      return CITY_AUTHORITIES[cityId] || `${cityName} Municipal Corporation & ${stateName} State Pollution Control Board (SPCB)`;
+    }
+
+    function buildStructuredLocalityAnalysis(item) {
+      const tpl = CATEGORY_REMEDIATION[item.category] || CATEGORY_REMEDIATION['Water Pollution'];
+      const linkedCount = item.duplicateGroupId
+        ? issues.filter(x => x.duplicateGroupId === item.duplicateGroupId && x.id !== item.id).length
+        : 0;
+      const urgencyNote = `${item.severity} severity (${item.likes} citizen likes${linkedCount ? `, ${linkedCount} nearby corroborating reports` : ''}) — currently at "${item.status}" stage.`;
+      return {
+        source: 'structured',
+        problemDiagnosis: `In ${item.locality}, ${item.city}, residents have flagged ${item.category.toLowerCase()}: "${item.title}". ${tpl.impact} Urgency: ${urgencyNote}`,
+        rootCauses: tpl.rootCauses,
+        immediate: tpl.immediate,
+        shortTerm: tpl.shortTerm,
+        longTerm: tpl.longTerm,
+        citizenAction: tpl.citizen,
+        authority: getCityAuthority(item.cityId, item.city, item.state),
+        timeline: tpl.timeline
+      };
+    }
+
+    async function callGeminiStructuredJSON(systemPrompt, userPrompt, schema) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: schema
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!resp.ok) {
+            if (attempt < delays.length && (resp.status === 429 || resp.status >= 500)) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw new Error(`HTTP ${resp.status}`);
+          }
+          const data = await resp.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty AI response');
+          return JSON.parse(text);
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    function renderAiAnalysisHTML(item, data, isLoading = false, fallbackNotice = '') {
+      const isLive = data?.source === 'gemini';
+      const badgeClass = isLive
+        ? 'bg-emerald-600 text-white border-emerald-500'
+        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+      const badgeLabel = isLive ? '✨ Live Gemini AI' : 'Structured Brief · Click for Live AI';
+
+      if (isLoading) {
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 font-semibold t-heading text-xs">
+              <span>✨</span>
+              <span>AI Locality Analysis &amp; Solution Plan</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 animate-pulse">Analyzing with Gemini...</span>
+          </div>
+          <div class="space-y-2.5 pt-2 animate-pulse">
+            <div class="h-3 rounded t-soft w-3/4"></div>
+            <div class="h-3 rounded t-soft w-full"></div>
+            <div class="h-3 rounded t-soft w-5/6"></div>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <div class="h-14 rounded-xl t-soft"></div>
+              <div class="h-14 rounded-xl t-soft"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const causesList = (data.rootCauses || []).map(c => `<li class="flex items-start gap-1.5"><span class="t-accent font-bold">•</span><span>${c}</span></li>`).join('');
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 font-semibold t-heading text-xs">
+            <span>✨</span>
+            <span>AI Locality Analysis &amp; Solution Plan</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeClass}">${badgeLabel}</span>
+        </div>
+
+        ${fallbackNotice ? `<div class="text-[10.5px] px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300">${fallbackNotice}</div>` : ''}
+
+        <!-- What is the Problem -->
+        <div class="space-y-1.5">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider t-accent">What is the Problem in ${item.locality}, ${item.city}?</div>
+          <p class="t-body leading-relaxed text-[11.5px]">${data.problemDiagnosis}</p>
+        </div>
+
+        <!-- Root Causes -->
+        ${causesList ? `
+          <div class="space-y-1">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider t-muted">Key Root Causes</div>
+            <ul class="space-y-1 text-[11px] t-body">${causesList}</ul>
+          </div>
+        ` : ''}
+
+        <!-- How to Solve It -->
+        <div class="space-y-2">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider t-accent">How to Solve It (Actionable Roadmap)</div>
+          <div class="space-y-1.5">
+            <div class="p-2.5 rounded-xl t-soft border">
+              <div class="font-semibold t-heading text-[11px]">1. Immediate Containment (0–7 Days)</div>
+              <div class="t-body text-[11px] mt-0.5 leading-relaxed">${data.immediate}</div>
+            </div>
+            <div class="p-2.5 rounded-xl t-soft border">
+              <div class="font-semibold t-heading text-[11px]">2. Short-Term Engineering &amp; Enforcement (1–3 Months)</div>
+              <div class="t-body text-[11px] mt-0.5 leading-relaxed">${data.shortTerm}</div>
+            </div>
+            <div class="p-2.5 rounded-xl t-soft border">
+              <div class="font-semibold t-heading text-[11px]">3. Long-Term Prevention (3–12 Months)</div>
+              <div class="t-body text-[11px] mt-0.5 leading-relaxed">${data.longTerm}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+              <div class="font-semibold t-accent text-[11px]">4. What Local Citizens Can Do</div>
+              <div class="t-body text-[11px] mt-0.5 leading-relaxed">${data.citizenAction}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nodal Agency & Timeline -->
+        <div class="p-2.5 rounded-xl t-soft border flex flex-col gap-1 text-[11px]">
+          <div><span class="t-muted font-medium">Nodal Authority:</span> <span class="font-semibold t-heading">${data.authority}</span></div>
+          <div><span class="t-muted font-medium">Estimated Timeline:</span> <span class="font-mono font-semibold t-accent">${data.timeline}</span></div>
+        </div>
+
+        <!-- Live Gemini AI Action Button -->
+        <button onclick="generateLiveLocalityAI('${item.id}')" class="w-full py-2.5 px-4 rounded-xl t-btn-primary text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-all">
+          <span>${isLive ? '↻' : '✨'}</span>
+          <span>${isLive ? 'Regenerate Live Gemini AI Analysis' : 'Generate Live Gemini AI Analysis'}</span>
+        </button>
+      `;
+    }
+
+    async function generateLiveLocalityAI(id) {
+      const item = issues.find(i => i.id === id);
+      const container = document.getElementById('ai-analysis-card');
+      if (!item || !container) return;
+
+      container.innerHTML = renderAiAnalysisHTML(item, null, true);
+
+      const linkedCount = item.duplicateGroupId
+        ? issues.filter(x => x.duplicateGroupId === item.duplicateGroupId && x.id !== item.id).length
+        : 0;
+      const authority = getCityAuthority(item.cityId, item.city, item.state);
+
+      const systemPrompt = "You are an expert Indian urban environmental engineer and civic policy advisor. Provide concise, practical, locality-specific diagnosis and actionable remediation plans for Indian cities. Never use markdown symbols like ** or ## in your JSON string values.";
+      const userPrompt = `Analyze this environmental issue in ${item.locality}, ${item.city}, ${item.state}, India:
+Category: ${item.category}
+Title: ${item.title}
+Description: ${item.description}
+Severity: ${item.severity}
+Current Status: ${item.status}
+Citizen Likes: ${item.likes}
+Linked Duplicate Reports Nearby: ${linkedCount}
+Relevant Local Authority: ${authority}
+
+Provide a clear locality-specific Problem Diagnosis, 3 concise Root Causes, and a 4-part Solution Plan (Immediate 0-7 Days, Short-Term 1-3 Months, Long-Term 3-12 Months, and What Local Citizens Can Do), plus the Nodal Agency and Estimated Resolution Timeline.`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          problemDiagnosis: { type: "STRING" },
+          rootCauses: { type: "ARRAY", items: { type: "STRING" } },
+          immediate: { type: "STRING" },
+          shortTerm: { type: "STRING" },
+          longTerm: { type: "STRING" },
+          citizenAction: { type: "STRING" },
+          authority: { type: "STRING" },
+          timeline: { type: "STRING" }
+        },
+        required: ["problemDiagnosis", "rootCauses", "immediate", "shortTerm", "longTerm", "citizenAction", "authority", "timeline"]
+      };
+
+      try {
+        const aiResult = await callGeminiStructuredJSON(systemPrompt, userPrompt, schema);
+        const formatted = { ...aiResult, source: 'gemini' };
+        aiAnalysisCache[item.id] = formatted;
+        persistAiCache();
+        if (currentDrawerId === item.id) {
+          const el = document.getElementById('ai-analysis-card');
+          if (el) el.innerHTML = renderAiAnalysisHTML(item, formatted, false);
+        }
+        showToast(`✨ Live Gemini AI analysis ready for ${item.locality}`);
+      } catch (err) {
+        const fallback = buildStructuredLocalityAnalysis(item);
+        if (currentDrawerId === item.id) {
+          const el = document.getElementById('ai-analysis-card');
+          if (el) el.innerHTML = renderAiAnalysisHTML(item, fallback, false, 'Live Gemini API is currently unavailable — showing detailed locality-specific structured solution brief.');
+        }
+      }
+    }
+
+    function openDrawerAtAI(id, e) {
+      if (e) e.stopPropagation();
+      openDrawer(id);
+      setTimeout(() => {
+        const el = document.getElementById('ai-analysis-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 180);
+    }
+
+    // ==================== CITY-WIDE AI BRIEF MODAL ====================
+    function buildStructuredCityBrief(city, cityIssues) {
+      const m = computeMetrics(cityIssues);
+      const topCats = Object.entries(m.byCategory).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const topHotspots = [...cityIssues].sort((a, b) => b.likes - a.likes).slice(0, 3);
+      const primaryCat = topCats[0]?.[0] || 'Water Pollution';
+      const tpl = CATEGORY_REMEDIATION[primaryCat] || CATEGORY_REMEDIATION['Water Pollution'];
+
+      return {
+        source: 'structured',
+        executiveSummary: `${city.name} (${city.state}) currently has ${m.total} tracked environmental reports across its localities, including ${m.criticalUnresolved} unresolved critical hazards and ${m.dupClusterCount} duplicate clusters. The dominant pressure is ${topCats.map(([c, n]) => `${c} (${n})`).join(', ')}.`,
+        topHotspots: topHotspots.map(h => `${h.locality}: ${h.title} (${h.severity}, ${h.likes} likes)`),
+        priorityActions: [
+          `Immediate (0–30 Days): Target high-support hotspots (${topHotspots.map(h => h.locality).join(', ')}) — ${tpl.immediate}`,
+          `Medium-Term (1–3 Months): Consolidate ${m.dupClusterCount} duplicate clusters and deploy ward-level enforcement — ${tpl.shortTerm}`,
+          `Long-Term (3–12 Months): Institutionalize citizen-verified telemetry and preventive infrastructure — ${tpl.longTerm}`
+        ],
+        authority: getCityAuthority(city.id, city.name, city.state)
+      };
+    }
+
+    function renderCityAiModalBody(brief, isLoading = false, notice = '') {
+      const body = document.getElementById('city-ai-body');
+      const badge = document.getElementById('city-ai-badge');
+      const btn = document.getElementById('city-ai-gen-btn');
+      if (!body) return;
+
+      if (isLoading) {
+        badge.textContent = 'Analyzing with Gemini...';
+        body.innerHTML = `
+          <div class="space-y-3 animate-pulse">
+            <div class="h-4 rounded t-soft w-3/4"></div>
+            <div class="h-3 rounded t-soft w-full"></div>
+            <div class="h-3 rounded t-soft w-5/6"></div>
+            <div class="h-20 rounded-xl t-soft"></div>
+            <div class="h-20 rounded-xl t-soft"></div>
+          </div>
+        `;
+        return;
+      }
+
+      const isLive = brief.source === 'gemini';
+      badge.textContent = isLive ? '✨ Live Gemini AI' : 'Structured Brief · Click for Live AI';
+      badge.className = isLive
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-600 text-white'
+        : 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
+      if (btn) btn.innerHTML = `<span>${isLive ? '↻' : '✨'}</span><span>${isLive ? 'Regenerate Live AI Brief' : 'Generate Live Gemini AI Brief'}</span>`;
+
+      body.innerHTML = `
+        ${notice ? `<div class="text-[11px] px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300">${notice}</div>` : ''}
+        <div class="p-4 rounded-xl t-soft border space-y-1.5">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider t-accent">City-Wide Environmental Diagnosis</div>
+          <p class="t-body leading-relaxed">${brief.executiveSummary}</p>
+        </div>
+        <div class="space-y-2">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider t-heading">Priority Locality Hotspots</div>
+          <div class="space-y-1.5">
+            ${(brief.topHotspots || []).map(h => `<div class="p-2.5 rounded-xl t-soft border t-body flex items-start gap-2"><span class="t-accent font-bold">●</span><span>${h}</span></div>`).join('')}
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider t-accent">Prioritized City-Wide Action Plan</div>
+          <div class="space-y-2">
+            ${(brief.priorityActions || []).map((a, idx) => `
+              <div class="p-3 rounded-xl t-soft border">
+                <div class="font-semibold t-heading">Step ${idx + 1}</div>
+                <div class="t-body mt-0.5 leading-relaxed">${a}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openCityAiBrief() {
+      if (selectedCityId === 'ALL') return;
+      const city = CITIES.find(c => c.id === selectedCityId);
+      if (!city) return;
+      const cityIssues = issues.filter(i => i.cityId === city.id);
+      const brief = cityAiCache[city.id] || buildStructuredCityBrief(city, cityIssues);
+
+      document.getElementById('city-ai-title').textContent = `${city.name} — AI Environmental Brief`;
+      document.getElementById('city-ai-subtitle').textContent = `${city.state} · Synthesis across ${cityIssues.length} mapped localities`;
+      document.getElementById('city-ai-agency').textContent = `Nodal Agency: ${brief.authority}`;
+      renderCityAiModalBody(brief, false);
+      document.getElementById('city-ai-modal').classList.remove('hidden');
+    }
+
+    function closeCityAiBrief() {
+      document.getElementById('city-ai-modal').classList.add('hidden');
+    }
+
+    async function generateLiveCityAiBrief() {
+      if (selectedCityId === 'ALL') return;
+      const city = CITIES.find(c => c.id === selectedCityId);
+      if (!city) return;
+      const cityIssues = issues.filter(i => i.cityId === city.id);
+      const m = computeMetrics(cityIssues);
+      const topList = [...cityIssues].sort((a, b) => b.likes - a.likes).slice(0, 6)
+        .map(x => `${x.locality} (${x.category}, ${x.severity}, ${x.likes} likes): ${x.title}`).join('; ');
+
+      renderCityAiModalBody(null, true);
+
+      const systemPrompt = "You are a senior Indian urban environmental planner. Provide a crisp, actionable city-wide environmental diagnosis and 3-step prioritized remediation plan. Never use markdown symbols like ** or ##.";
+      const userPrompt = `Synthesize an environmental action brief for ${city.name}, ${city.state} (${m.total} reports, ${m.criticalUnresolved} critical unresolved, ${m.dupClusterCount} duplicate clusters).
+Key localities and issues: ${topList}.
+Nodal authority: ${getCityAuthority(city.id, city.name, city.state)}.`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          executiveSummary: { type: "STRING" },
+          topHotspots: { type: "ARRAY", items: { type: "STRING" } },
+          priorityActions: { type: "ARRAY", items: { type: "STRING" } },
+          authority: { type: "STRING" }
+        },
+        required: ["executiveSummary", "topHotspots", "priorityActions", "authority"]
+      };
+
+      try {
+        const res = await callGeminiStructuredJSON(systemPrompt, userPrompt, schema);
+        const formatted = { ...res, source: 'gemini' };
+        cityAiCache[city.id] = formatted;
+        document.getElementById('city-ai-agency').textContent = `Nodal Agency: ${formatted.authority}`;
+        renderCityAiModalBody(formatted, false);
+        showToast(`✨ Live Gemini AI City Brief ready for ${city.name}`);
+      } catch (err) {
+        const fallback = buildStructuredCityBrief(city, cityIssues);
+        renderCityAiModalBody(fallback, false, 'Live Gemini API unavailable — showing structured city-wide remediation brief.');
+      }
     }
 
     // =========================================================================
@@ -884,6 +1465,26 @@
           const baseLikes = 8 + Math.floor(seededRand(seed + 89) * 176); // 8–184
           const daysAgo = 1 + Math.floor(seededRand(seed + 101) * 14);
 
+          // Structured verification metadata for every report
+          const wardNum = 1 + ((cIdx * 3 + lIdx) % 24);
+          const modNum = String(1 + ((cIdx + lIdx) % 12)).padStart(2, '0');
+          const isVerified = status !== 'Reported';
+          const verifiedBy = !isVerified
+            ? 'Pending Verification'
+            : (status === 'Verified'
+                ? `Civic Moderator #${modNum} (Demo)`
+                : `Field Inspector — Ward ${wardNum} (Demo)`);
+          const verifiedAt = !isVerified
+            ? 'Awaiting review'
+            : `${Math.max(1, daysAgo - 1)}d ago`;
+          const evidenceSummary = !isVerified
+            ? 'Citizen photo submission — awaiting field check'
+            : (status === 'Resolved'
+                ? `Simulated field log, before/after photo & closure sign-off (${baseLikes} likes)`
+                : (status === 'Verified'
+                    ? `Geo-tagged photo + ${baseLikes} citizen likes corroborated`
+                    : `Simulated field inspection log & Ward ${wardNum} site note`));
+
           issues.push({
             id,
             cityId: city.id,
@@ -895,17 +1496,20 @@
             lng,
             category: cat,
             title,
-            description: `Citizen field report from ${loc}, ${city.name}: ${title.toLowerCase()}. Local residents flagged urgent ecological and public health risk requiring municipal verification.`,
+            description: `Simulated citizen report from ${loc}, ${city.name}: ${title.toLowerCase()}. Local residents flagged an environmental concern for prototype workflow tracking.`,
             severity,
-            confidence: 82 + Math.floor(r1 * 16),
+            ruleScore: 82 + Math.floor(r1 * 16),
             status,
+            verifiedBy,
+            verifiedAt,
+            evidenceSummary,
             photo: CAT_PHOTOS[cat],
             likes: baseLikes + (isLiked ? 1 : 0),
             liked: isLiked,
             reportedAt: `${daysAgo}d ago`,
             duplicateGroupId: null,
             notes: [
-              { time: `${daysAgo}d ago`, author: 'Citizen Reporter', text: 'Initial geo-tagged report & photo submitted.' }
+              { time: `${daysAgo}d ago`, author: 'Citizen Reporter (Demo)', text: 'Initial geo-tagged report & photo submitted.' }
             ]
           });
         });
@@ -961,25 +1565,80 @@
             lng: +(primary.lng + offsetLng).toFixed(5),
             category: primary.category,
             title: `${primary.title} — nearby citizen alert #${k + 1}`,
-            description: `Corroborating citizen report near ${primary.locality}, ${primary.city}. Auto-flagged as duplicate within 1.5 km Haversine radius.`,
+            description: `Corroborating simulated report near ${primary.locality}, ${primary.city}. Flagged as duplicate within 1.5 km Haversine radius.`,
             severity: primary.severity,
-            confidence: 88,
+            ruleScore: 88,
             status: 'Reported',
+            verifiedBy: 'Pending Verification',
+            verifiedAt: 'Awaiting review',
+            evidenceSummary: `Citizen photo submission — linked within 1.5 km of ${primary.id}`,
             photo: primary.photo,
             likes: 8 + k * 5 + (dupLiked ? 1 : 0),
             liked: dupLiked,
             reportedAt: `${k}h ago`,
             duplicateGroupId: groupId,
             isPrimary: false,
-            notes: [{ time: `${k}h ago`, author: 'Haversine Engine', text: `Auto-linked to ${primary.id} (${groupId}).` }]
+            notes: [{ time: `${k}h ago`, author: 'Haversine Rule (Demo)', text: `Auto-linked to ${primary.id} (${groupId}).` }]
           });
         }
       });
     }
 
     // =========================================================================
-    // 3. APP STATE & HAVERSINE UTILITY
+    // 3. SINGLE SOURCE OF TRUTH METRICS ENGINE & HAVERSINE UTILITY
     // =========================================================================
+    function computeMetrics(records) {
+      const total = records.length;
+      const pct = (n) => (total ? ((n / total) * 100).toFixed(1) : '0.0');
+
+      const byStatus = {};
+      STAGES.forEach(st => { byStatus[st] = 0; });
+
+      const byCategory = {};
+      CATEGORIES.forEach(c => { byCategory[c] = 0; });
+
+      const bySeverity = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+
+      let criticalUnresolved = 0;
+      let totalLikes = 0;
+      let verifiedCount = 0;
+      const dupGroupMap = {};
+
+      records.forEach(r => {
+        if (byStatus[r.status] !== undefined) byStatus[r.status]++;
+        if (byCategory[r.category] !== undefined) byCategory[r.category]++;
+        if (bySeverity[r.severity] !== undefined) bySeverity[r.severity]++;
+        if (r.severity === 'Critical' && r.status !== 'Resolved') criticalUnresolved++;
+        if (r.verifiedBy && r.verifiedBy !== 'Pending Verification') verifiedCount++;
+        totalLikes += r.likes;
+        if (r.duplicateGroupId) {
+          if (!dupGroupMap[r.duplicateGroupId]) dupGroupMap[r.duplicateGroupId] = [];
+          dupGroupMap[r.duplicateGroupId].push(r);
+        }
+      });
+
+      const dupClusters = Object.entries(dupGroupMap).filter(([, arr]) => arr.length >= 2);
+      const duplicateReportsCount = dupClusters.reduce((sum, [, arr]) => sum + arr.length, 0);
+      const resolvedCount = byStatus['Resolved'] || 0;
+      const inProgressCount = byStatus['In Progress'] || 0;
+
+      return {
+        total,
+        pct,
+        byStatus,
+        byCategory,
+        bySeverity,
+        criticalUnresolved,
+        resolvedCount,
+        inProgressCount,
+        verifiedCount,
+        totalLikes,
+        dupClusters,
+        dupClusterCount: dupClusters.length,
+        duplicateReportsCount
+      };
+    }
+
     let activeTab = 'map';
     let selectedCityId = 'ALL';
     let selectedRegion = 'ALL';
@@ -991,7 +1650,8 @@
     let currentDrawerId = null;
 
     let map = null;
-    let tileLayer = null;
+    let baseTileLayer = null;
+    let refTileLayer = null;
     let markerLayerGroup = null;
     let overlayLayerGroup = null;
 
@@ -1020,12 +1680,14 @@
       const saved = localStorage.getItem('ecopulse-theme');
       const isDark = saved === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
       updateThemeUI(isDark);
     }
 
     function toggleTheme() {
       const isDark = !document.documentElement.classList.contains('dark');
       document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
       localStorage.setItem('ecopulse-theme', isDark ? 'dark' : 'light');
       updateThemeUI(isDark);
       showToast(isDark ? 'Dark Mode enabled' : 'Light Mode enabled');
@@ -1042,12 +1704,12 @@
       const oBtn = document.getElementById('role-official');
       const mBtn = document.getElementById('role-mobile-btn');
       if (isOfficialMode) {
-        oBtn.className = 'px-3 py-1 rounded-full t-btn-primary font-semibold shadow-xs transition-all';
+        oBtn.className = 'px-3 py-1 rounded-full t-role-active font-semibold transition-all';
         cBtn.className = 'px-3 py-1 rounded-full t-muted font-medium transition-all';
-        mBtn.textContent = 'Official';
-        showToast('Official Authority Mode active — Dispatch & Merge unlocked');
+        mBtn.textContent = 'Official (Demo)';
+        showToast('Official (Demo) Mode active — Status & Merge controls unlocked');
       } else {
-        cBtn.className = 'px-3 py-1 rounded-full t-surface font-semibold t-heading shadow-xs transition-all';
+        cBtn.className = 'px-3 py-1 rounded-full t-role-active font-semibold transition-all';
         oBtn.className = 'px-3 py-1 rounded-full t-muted font-medium transition-all';
         mBtn.textContent = 'Citizen';
         showToast('Switched to Citizen Mode');
@@ -1061,13 +1723,14 @@
     }
 
     // =========================================================================
-    // 5. LEAFLET MAP INITIALIZATION & SMART ZOOM-LEVEL CLUSTERING
+    // 5. LEAFLET MAP INITIALIZATION & TOS-COMPLIANT TILE LAYERS
     // =========================================================================
     function initMap() {
       map = L.map('leaflet-map', {
         center: [22.5, 79.5],
         zoom: 5,
         zoomControl: false,
+        attributionControl: true,
         minZoom: 4,
         maxZoom: 18
       });
@@ -1098,8 +1761,8 @@
         const btn = document.getElementById(`mstyle-${s}`);
         if (btn) {
           btn.className = s === style
-            ? 'px-3 py-1.5 rounded-full t-btn-primary transition-all'
-            : 'px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all';
+            ? 'px-3 py-1.5 rounded-lg t-btn-primary transition-all'
+            : 'px-3 py-1.5 rounded-lg t-muted hover:t-heading transition-all';
         }
       });
 
@@ -1110,32 +1773,46 @@
       }
       vectorEl.classList.add('hidden');
 
-      if (tileLayer) map.removeLayer(tileLayer);
+      if (baseTileLayer) { map.removeLayer(baseTileLayer); baseTileLayer = null; }
+      if (refTileLayer) { map.removeLayer(refTileLayer); refTileLayer = null; }
 
-      const tileUrls = {
-        satellite: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
-        streets:   'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-        terrain:   'https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}',
-        dark:      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-      };
-
-      let fallbackTriggered = false;
-      tileLayer = L.tileLayer(tileUrls[style] || tileUrls.satellite, {
-        maxZoom: 19,
-        attribution: '© EcoPulse India'
-      });
-
-      tileLayer.on('tileerror', () => {
-        if (fallbackTriggered) return;
-        fallbackTriggered = true;
-        map.removeLayer(tileLayer);
-        const fallbackUrl = style === 'satellite'
-          ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-          : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-        tileLayer = L.tileLayer(fallbackUrl, { maxZoom: 18 }).addTo(map);
-      });
-
-      tileLayer.addTo(map);
+      if (style === 'satellite') {
+        baseTileLayer = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          {
+            maxZoom: 18,
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, GIS User Community'
+          }
+        ).addTo(map);
+        refTileLayer = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 18 }
+        ).addTo(map);
+      } else if (style === 'streets') {
+        baseTileLayer = L.tileLayer(
+          'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+          {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+          }
+        ).addTo(map);
+      } else if (style === 'terrain') {
+        baseTileLayer = L.tileLayer(
+          'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+          {
+            maxZoom: 17,
+            attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM | Style: &copy; <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)'
+          }
+        ).addTo(map);
+      } else if (style === 'dark') {
+        baseTileLayer = L.tileLayer(
+          'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+          {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+          }
+        ).addTo(map);
+      }
     }
 
     function renderVectorIndiaNodes() {
@@ -1320,16 +1997,15 @@
       }
       const city = CITIES.find(c => c.id === selectedCityId);
       if (!city) return;
-      const list = issues.filter(i => i.cityId === selectedCityId);
-      const totalLikes = list.reduce((sum, i) => sum + i.likes, 0);
+      const m = computeMetrics(issues.filter(i => i.cityId === selectedCityId));
       document.getElementById('focus-city-name').textContent = city.name;
       document.getElementById('focus-city-state').textContent = city.state;
-      document.getElementById('focus-stat-total').textContent = list.length;
-      document.getElementById('focus-stat-crit').textContent = list.filter(i => i.severity === 'Critical').length;
-      document.getElementById('focus-stat-dups').textContent = list.filter(i => i.duplicateGroupId).length;
-      document.getElementById('focus-stat-prog').textContent = list.filter(i => i.status === 'In Progress').length;
-      document.getElementById('focus-stat-res').textContent = list.filter(i => i.status === 'Resolved').length;
-      document.getElementById('focus-stat-likes').textContent = totalLikes;
+      document.getElementById('focus-stat-total').textContent = m.total;
+      document.getElementById('focus-stat-crit').textContent = m.criticalUnresolved;
+      document.getElementById('focus-stat-dups').textContent = m.duplicateReportsCount;
+      document.getElementById('focus-stat-prog').textContent = m.inProgressCount;
+      document.getElementById('focus-stat-res').textContent = m.resolvedCount;
+      document.getElementById('focus-stat-likes').textContent = m.totalLikes;
       card.classList.remove('hidden');
     }
 
@@ -1358,7 +2034,10 @@
             <div class="text-[11px] t-muted line-clamp-1">${item.title}</div>
             <div class="flex items-center justify-between gap-1 text-[10px]">
               <span class="font-medium t-muted">${item.status}</span>
-              ${item.duplicateGroupId ? `<span class="font-semibold text-amber-600 dark:text-amber-400">⚑ ${item.duplicateGroupId}</span>` : ''}
+              <div class="flex items-center gap-1.5">
+                ${item.duplicateGroupId ? `<span class="font-semibold text-amber-600 dark:text-amber-400">⚑ ${item.duplicateGroupId}</span>` : ''}
+                <button onclick="openDrawerAtAI('${item.id}', event)" title="Open AI Locality Analysis & Solution Plan" class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold hover:bg-emerald-600 hover:text-white transition-colors">✨ AI Plan</button>
+              </div>
             </div>
           </div>
         </article>
@@ -1410,7 +2089,7 @@
           <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
           <div class="absolute bottom-3 left-4 right-4 text-white">
             <div class="flex items-center gap-2 mb-1">
-              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-white/20 backdrop-blur-sm">${item.severity} · ${item.confidence}% AI</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-white/20 backdrop-blur-sm">${item.severity} (Rule Suggestion)</span>
               <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-medium bg-black/40">${item.category}</span>
             </div>
             <h2 class="font-serif font-bold text-xl leading-tight">${item.locality}</h2>
@@ -1422,6 +2101,30 @@
           <div class="space-y-1">
             <h3 class="font-semibold text-sm t-heading">${item.title}</h3>
             <div class="font-mono text-[11px] t-muted">${item.lat.toFixed(5)}°N, ${item.lng.toFixed(5)}°E · ${item.reportedAt}</div>
+          </div>
+
+          <!-- Dedicated Verification & Supporting Evidence Section -->
+          <div class="rounded-xl p-3.5 t-soft border space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold t-heading uppercase text-[10.5px] tracking-wider">Verification &amp; Supporting Evidence</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${item.verifiedBy !== 'Pending Verification' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}">
+                ${item.verifiedBy !== 'Pending Verification' ? '✓ Verified (Demo)' : '⏳ Pending'}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div>
+                <div class="t-muted text-[10px]">Verified By</div>
+                <div class="font-semibold t-heading">${item.verifiedBy}</div>
+              </div>
+              <div>
+                <div class="t-muted text-[10px]">Verification Time</div>
+                <div class="font-mono font-medium t-heading">${item.verifiedAt}</div>
+              </div>
+            </div>
+            <div class="text-[11px] pt-1 border-t t-border">
+              <span class="t-muted text-[10px] block">Supporting Evidence</span>
+              <span class="t-body font-medium">${item.evidenceSummary}</span>
+            </div>
           </div>
 
           <!-- Dedicated Same-Issue Citizen Support Banner -->
@@ -1455,6 +2158,11 @@
             </div>
           </div>
 
+          <!-- AI Locality Analysis & Solution Plan -->
+          <div id="ai-analysis-card" class="t-surface border-2 border-emerald-500/35 rounded-2xl p-4 t-shadow space-y-3">
+            ${renderAiAnalysisHTML(item, aiAnalysisCache[item.id] || buildStructuredLocalityAnalysis(item), false)}
+          </div>
+
           <!-- Linked Duplicate Reports -->
           ${linkedDups.length ? `
             <div class="rounded-xl p-4 bg-amber-500/10 border border-amber-500/30 space-y-2.5">
@@ -1470,10 +2178,10 @@
             </div>
           ` : ''}
 
-          <!-- Authority Action Console (Official Mode) -->
+          <!-- Authority Action Console (Official Demo Mode) -->
           ${isOfficialMode ? `
             <div class="rounded-xl p-4 border-2 border-emerald-600/40 t-soft space-y-3">
-              <div class="font-semibold t-accent uppercase text-[10.5px] tracking-wider">Authority Action Console</div>
+              <div class="font-semibold t-accent uppercase text-[10.5px] tracking-wider">Authority Action Console (Demo)</div>
               <div class="flex gap-2">
                 <select id="admin-status-select" class="flex-1 h-9 px-3 rounded-xl t-surface border t-heading text-xs">
                   ${STAGES.map(st => `<option value="${st}" ${st === item.status ? 'selected' : ''}>${st}</option>`).join('')}
@@ -1481,7 +2189,7 @@
                 <button onclick="updateIssueStatus('${item.id}')" class="px-4 h-9 rounded-xl t-btn-primary font-semibold">Update</button>
               </div>
               <div class="flex gap-2">
-                <input id="admin-note-input" type="text" placeholder="Add official inspection / dispatch note..." class="flex-1 h-9 px-3 rounded-xl t-surface border t-body text-xs" />
+                <input id="admin-note-input" type="text" placeholder="Add demo inspection / verification note..." class="flex-1 h-9 px-3 rounded-xl t-surface border t-body text-xs" />
                 <button onclick="addOfficialNote('${item.id}')" class="px-3.5 h-9 rounded-xl bg-evergreen text-white font-semibold">Log</button>
               </div>
               ${item.duplicateGroupId ? `
@@ -1490,7 +2198,7 @@
             </div>
           ` : `
             <div class="text-center p-3 rounded-xl t-soft border text-[11px] t-muted">
-              Switch to <button onclick="setOfficialMode(true)" class="font-semibold t-accent underline">Official Mode</button> to advance status or merge duplicates.
+              Switch to <button onclick="setOfficialMode(true)" class="font-semibold t-accent underline">Official (Demo) Mode</button> to advance status or merge duplicates.
             </div>
           `}
 
@@ -1561,9 +2269,19 @@
       const newStatus = document.getElementById('admin-status-select')?.value;
       if (!item || !newStatus) return;
       item.status = newStatus;
-      item.notes.unshift({ time: 'Just now', author: 'Municipal Officer', text: `Status advanced to ${newStatus}.` });
+      if (newStatus !== 'Reported') {
+        item.verifiedBy = 'Demo Official Reviewer';
+        item.verifiedAt = 'Just now';
+        item.evidenceSummary = `Status updated to ${newStatus} via Official (Demo) Console`;
+      } else {
+        item.verifiedBy = 'Pending Verification';
+        item.verifiedAt = 'Awaiting review';
+      }
+      item.notes.unshift({ time: 'Just now', author: 'Official Reviewer (Demo)', text: `Status advanced to ${newStatus}.` });
       openDrawer(id);
       applyFilters();
+      if (activeTab === 'analytics') renderAnalytics();
+      if (activeTab === 'ledger') renderLedger();
       showToast(`${item.id} updated to ${newStatus}`);
     }
 
@@ -1664,8 +2382,8 @@
       const ai = analyzeSeverity(`${title} ${desc}`, cat);
       const badge = document.getElementById('ai-sev-badge');
       badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${SEV_META[ai.severity].badge}`;
-      badge.textContent = `${ai.severity} · ${ai.confidence}%`;
-      document.getElementById('ai-sev-signals').textContent = `Detected signals: ${ai.signals.join(', ')}`;
+      badge.textContent = `${ai.severity} (Rule Suggestion)`;
+      document.getElementById('ai-sev-signals').textContent = `Matched keyword rule: ${ai.signals.join(', ')}`;
 
       // 1.5 km Haversine Duplicate Check
       const parts = coordsStr.split(',').map(Number);
@@ -1719,14 +2437,17 @@
         title,
         description: desc,
         severity: ai.severity,
-        confidence: ai.confidence,
+        ruleScore: ai.confidence,
         status: 'Reported',
+        verifiedBy: 'Pending Verification',
+        verifiedAt: 'Awaiting review',
+        evidenceSummary: 'Citizen photo submission — awaiting field check',
         photo: selectedPhotoUrl || CAT_PHOTOS[cat],
         likes: 1,
         liked: true,
         reportedAt: 'Just now',
         duplicateGroupId: dupGroupId,
-        notes: [{ time: 'Just now', author: 'Citizen Reporter', text: 'Report submitted via EcoPulse Live Portal.' }]
+        notes: [{ time: 'Just now', author: 'Citizen Reporter (Demo)', text: 'Report submitted via EcoPulse 24-City Prototype.' }]
       };
 
       savedLikes.add(newIssue.id);
@@ -1741,16 +2462,13 @@
     }
 
     // =========================================================================
-    // 9. NATIONAL IMPACT ANALYTICS VIEW
+    // 9. NATIONAL IMPACT ANALYTICS VIEW (SINGLE SOURCE OF TRUTH: computeMetrics)
     // =========================================================================
     function renderAnalytics() {
       const cityFilter = document.getElementById('analytics-city-filter')?.value || 'ALL';
       const subset = cityFilter === 'ALL' ? issues : issues.filter(i => i.cityId === cityFilter);
-      const total = subset.length || 1;
+      const m = computeMetrics(subset);
       const critList = subset.filter(i => i.severity === 'Critical' && i.status !== 'Resolved');
-      const resolvedCount = subset.filter(i => i.status === 'Resolved').length;
-      const dupClusterIds = new Set(subset.filter(i => i.duplicateGroupId).map(i => i.duplicateGroupId));
-      const totalLikes = subset.reduce((s, i) => s + i.likes, 0);
 
       const cityCounts = CITIES.map(c => ({
         name: c.name,
@@ -1759,70 +2477,70 @@
       const maxCity = cityCounts[0]?.n || 1;
 
       document.getElementById('analytics-body').innerHTML = `
-        <!-- 5 KPI Cards -->
+        <!-- 5 KPI Cards (All derived from computeMetrics) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
             <div class="text-xs font-medium t-muted">Total Reports</div>
-            <div class="font-serif font-bold text-3xl t-heading mt-1">${subset.length}</div>
-            <div class="text-[11px] t-accent font-medium mt-1">${cityFilter === 'ALL' ? 'Across 24 Indian Cities' : subset[0]?.city || ''}</div>
+            <div class="font-serif font-bold text-3xl t-heading mt-1">${m.total}</div>
+            <div class="text-[11px] t-accent font-medium mt-1">${cityFilter === 'ALL' ? 'Across 24 Prototype Cities' : subset[0]?.city || ''}</div>
           </div>
           <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
-            <div class="text-xs font-medium t-muted">Critical Alerts</div>
-            <div class="font-serif font-bold text-3xl text-red-500 mt-1">${critList.length}</div>
-            <div class="text-[11px] t-muted mt-1">Active unresolved hazards</div>
+            <div class="text-xs font-medium t-muted">Critical Unresolved</div>
+            <div class="font-serif font-bold text-3xl text-red-500 mt-1">${m.criticalUnresolved}</div>
+            <div class="text-[11px] t-muted mt-1 font-mono">${m.criticalUnresolved} / ${m.total} (${m.pct(m.criticalUnresolved)}%)</div>
           </div>
           <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
             <div class="text-xs font-medium t-muted">Citizen Likes</div>
-            <div class="font-serif font-bold text-3xl text-rose-500 mt-1">${totalLikes.toLocaleString()}</div>
+            <div class="font-serif font-bold text-3xl text-rose-500 mt-1">${m.totalLikes.toLocaleString()}</div>
             <div class="text-[11px] t-muted mt-1">Same-issue priority boosts</div>
           </div>
           <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
             <div class="text-xs font-medium t-muted">Duplicate Clusters</div>
-            <div class="font-serif font-bold text-3xl text-amber-500 mt-1">${dupClusterIds.size}</div>
-            <div class="text-[11px] t-muted mt-1">1.5 km Haversine grouped</div>
+            <div class="font-serif font-bold text-3xl text-amber-500 mt-1">${m.dupClusterCount}</div>
+            <div class="text-[11px] t-muted mt-1 font-mono">${m.duplicateReportsCount} / ${m.total} (${m.pct(m.duplicateReportsCount)}%) linked</div>
           </div>
           <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
-            <div class="text-xs font-medium t-muted">Resolution Rate</div>
-            <div class="font-serif font-bold text-3xl t-accent mt-1">${Math.round((resolvedCount / total) * 100)}%</div>
-            <div class="text-[11px] t-muted mt-1">${resolvedCount} verified remediations</div>
+            <div class="text-xs font-medium t-muted">Resolved Reports</div>
+            <div class="font-serif font-bold text-3xl t-accent mt-1">${m.pct(m.resolvedCount)}%</div>
+            <div class="text-[11px] t-muted mt-1 font-mono">${m.resolvedCount} / ${m.total} resolved</div>
           </div>
         </div>
 
-        <!-- 4 Clean CSS/SVG Visualizations -->
+        <!-- 4 Clean CSS/SVG Visualizations (All showing numerator / denominator + %) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="t-surface border rounded-2xl p-6 t-shadow space-y-4">
             <h3 class="font-serif font-bold text-lg t-heading">Category Breakdown</h3>
             <div class="space-y-3">
               ${CATEGORIES.map(cat => {
-                const n = subset.filter(i => i.category === cat).length;
-                const pct = Math.round((n / total) * 100);
+                const n = m.byCategory[cat] || 0;
+                const pctStr = m.pct(n);
                 return `<div class="space-y-1 text-xs">
-                  <div class="flex justify-between"><span class="font-medium t-heading">${cat}</span><span class="font-mono t-muted">${n} (${pct}%)</span></div>
-                  <div class="h-2 rounded-full t-soft overflow-hidden"><div style="width:${pct}%" class="h-full rounded-full bg-emerald-600"></div></div>
+                  <div class="flex justify-between"><span class="font-medium t-heading">${cat}</span><span class="font-mono t-muted">${n} / ${m.total} (${pctStr}%)</span></div>
+                  <div class="h-2 rounded-full t-soft overflow-hidden"><div style="width:${pctStr}%" class="h-full rounded-full bg-emerald-600"></div></div>
                 </div>`;
               }).join('')}
             </div>
           </div>
 
           <div class="t-surface border rounded-2xl p-6 t-shadow space-y-4">
-            <h3 class="font-serif font-bold text-lg t-heading">Severity Distribution</h3>
+            <h3 class="font-serif font-bold text-lg t-heading">Severity Distribution (Rule-Based)</h3>
             <div class="space-y-3.5 pt-2">
               ${['Critical', 'High', 'Medium', 'Low'].map(sev => {
-                const n = subset.filter(i => i.severity === sev).length;
-                const pct = Math.round((n / total) * 100);
+                const n = m.bySeverity[sev] || 0;
+                const pctStr = m.pct(n);
                 return `<div class="space-y-1 text-xs">
                   <div class="flex justify-between items-center">
                     <span class="flex items-center gap-2 font-medium t-heading"><span class="w-2.5 h-2.5 rounded-full ${SEV_META[sev].dot}"></span>${sev}</span>
-                    <span class="font-mono t-muted">${n} (${pct}%)</span>
+                    <span class="font-mono t-muted">${n} / ${m.total} (${pctStr}%)</span>
                   </div>
-                  <div class="h-2.5 rounded-full t-soft overflow-hidden"><div style="width:${pct}%; background:${SEV_META[sev].hex}" class="h-full rounded-full"></div></div>
+                  <div class="h-2.5 rounded-full t-soft overflow-hidden"><div style="width:${pctStr}%; background:${SEV_META[sev].hex}" class="h-full rounded-full"></div></div>
                 </div>`;
               }).join('')}
             </div>
           </div>
 
           <div class="t-surface border rounded-2xl p-6 t-shadow space-y-3.5">
-            <h3 class="font-serif font-bold text-lg t-heading">Top Affected Cities</h3>
+            <h3 class="font-serif font-bold text-lg t-heading">Top Affected Cities (24-City Prototype)</h3>
             <div class="space-y-2.5">
               ${cityCounts.map(c => `
                 <div class="flex items-center gap-3 text-xs">
@@ -1835,14 +2553,14 @@
           </div>
 
           <div class="t-surface border rounded-2xl p-6 t-shadow space-y-3.5">
-            <h3 class="font-serif font-bold text-lg t-heading">Civic Resolution Pipeline</h3>
+            <h3 class="font-serif font-bold text-lg t-heading">Action Status Pipeline</h3>
             <div class="space-y-3">
               ${STAGES.map(st => {
-                const n = subset.filter(i => i.status === st).length;
-                const pct = Math.round((n / total) * 100);
+                const n = m.byStatus[st] || 0;
+                const pctStr = m.pct(n);
                 return `<div class="space-y-1 text-xs">
-                  <div class="flex justify-between"><span class="font-medium t-heading">${st}</span><span class="font-mono t-accent">${n} (${pct}%)</span></div>
-                  <div class="h-2.5 rounded-full t-soft overflow-hidden"><div style="width:${pct}%" class="h-full rounded-full bg-emerald-500"></div></div>
+                  <div class="flex justify-between"><span class="font-medium t-heading">${st}</span><span class="font-mono t-accent">${n} / ${m.total} (${pctStr}%)</span></div>
+                  <div class="h-2.5 rounded-full t-soft overflow-hidden"><div style="width:${pctStr}%" class="h-full rounded-full bg-emerald-500"></div></div>
                 </div>`;
               }).join('')}
             </div>
@@ -1878,23 +2596,15 @@
     }
 
     // =========================================================================
-    // 10. DUPLICATE CLUSTERS CENTER
+    // 10. DUPLICATE CLUSTERS CENTER (USING computeMetrics)
     // =========================================================================
     function getDuplicateClusters() {
-      const mapGroups = {};
-      issues.forEach(i => {
-        if (i.duplicateGroupId) {
-          if (!mapGroups[i.duplicateGroupId]) mapGroups[i.duplicateGroupId] = [];
-          mapGroups[i.duplicateGroupId].push(i);
-        }
-      });
-      return Object.entries(mapGroups).filter(([, arr]) => arr.length >= 2);
+      return computeMetrics(issues).dupClusters;
     }
 
     function updateDupBadge() {
-      const clusters = getDuplicateClusters();
       const badge = document.getElementById('nav-dup-badge');
-      if (badge) badge.textContent = clusters.length;
+      if (badge) badge.textContent = computeMetrics(issues).dupClusterCount;
     }
 
     function renderDuplicates() {
@@ -1902,8 +2612,8 @@
       const bar = document.getElementById('dup-actions-bar');
       bar.innerHTML = clusters.length
         ? (isOfficialMode
-          ? `<button onclick="mergeAllClusters()" class="h-10 px-5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm">Merge All Verified Duplicates (${clusters.length})</button>`
-          : `<button onclick="setOfficialMode(true)" class="h-10 px-4 rounded-full t-soft border text-xs font-semibold t-heading hover:border-emerald-500">Enable Official Mode to Merge →</button>`)
+          ? `<button onclick="mergeAllClusters()" class="h-10 px-5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm">Merge All Duplicate Clusters (${clusters.length})</button>`
+          : `<button onclick="setOfficialMode(true)" class="h-10 px-4 rounded-full t-soft border text-xs font-semibold t-heading hover:border-emerald-500">Enable Official (Demo) Mode to Merge →</button>`)
         : '';
 
       const grid = document.getElementById('duplicates-grid');
@@ -1996,7 +2706,8 @@
 
     function renderLedger() {
       const rows = getFilteredLedger();
-      document.getElementById('ledger-count').textContent = `${rows.length} records`;
+      const m = computeMetrics(rows);
+      document.getElementById('ledger-count').textContent = `${m.total} records · ${m.resolvedCount} / ${m.total} (${m.pct(m.resolvedCount)}%) resolved`;
       document.getElementById('ledger-tbody').innerHTML = rows.slice(0, 120).map(i => `
         <tr onclick="openDrawer('${i.id}')" class="ledger-row cursor-pointer">
           <td class="px-5 py-3.5 font-mono font-semibold t-accent">${i.id}</td>
@@ -2013,6 +2724,7 @@
           </td>
           <td class="px-5 py-3.5">
             <span class="px-2.5 py-1 rounded-full t-soft border text-[11px] font-medium t-heading">${i.status}</span>
+            <div class="text-[10px] t-muted mt-1 truncate max-w-[165px]">${i.verifiedBy}</div>
           </td>
           <td class="px-5 py-3.5" onclick="event.stopPropagation()">
             <button onclick="toggleLike('${i.id}', event)" class="px-3 py-1 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all ${i.liked ? 't-btn-primary border-transparent like-pop' : 't-soft t-heading hover:border-emerald-500'}">
@@ -2021,7 +2733,10 @@
             </button>
           </td>
           <td class="px-5 py-3.5 text-right" onclick="event.stopPropagation()">
-            <button onclick="flyToIssue('${i.id}')" class="px-3 py-1.5 rounded-full t-soft border text-[11px] font-semibold t-heading hover:border-emerald-500">Locate →</button>
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="openDrawerAtAI('${i.id}', event)" class="px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:bg-emerald-600 hover:text-white transition-colors">✨ AI Plan</button>
+              <button onclick="flyToIssue('${i.id}')" class="px-3 py-1.5 rounded-full t-soft border text-[11px] font-semibold t-heading hover:border-emerald-500">Locate →</button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -2029,10 +2744,10 @@
 
     function exportLedgerCSV() {
       const rows = getFilteredLedger();
-      const headers = ['ID', 'City', 'State', 'Locality', 'Category', 'Severity', 'Status', 'Likes', 'Latitude', 'Longitude', 'Title'];
+      const headers = ['ID', 'City', 'State', 'Locality', 'Category', 'Severity (Rule)', 'Status', 'Verified By', 'Verified At', 'Evidence Summary', 'Likes', 'Latitude', 'Longitude', 'Title'];
       const csv = [
         headers.join(','),
-        ...rows.map(r => [r.id, r.city, r.state, r.locality, r.category, r.severity, r.status, r.likes, r.lat, r.lng, r.title]
+        ...rows.map(r => [r.id, r.city, r.state, r.locality, r.category, r.severity, r.status, r.verifiedBy, r.verifiedAt, r.evidenceSummary, r.likes, r.lat, r.lng, r.title]
           .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
       ].join('\n');
 
@@ -2075,6 +2790,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       loadSavedLikes();
+      loadAiCache();
       buildInitialDataset();
       populateDropdowns();
       renderRegionPills();

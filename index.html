@@ -362,6 +362,10 @@
       <nav class="hidden lg:flex items-center gap-1.5">
         <button onclick="switchTab('map')" id="tab-map" class="px-4 py-2 rounded-full text-xs font-semibold transition-all t-btn-primary">Live Atlas</button>
         <button onclick="switchTab('analytics')" id="tab-analytics" class="px-4 py-2 rounded-full text-xs font-medium transition-all t-muted hover:t-heading">National Impact</button>
+        <button onclick="switchTab('fund')" id="tab-fund" class="px-4 py-2 rounded-full text-xs font-medium transition-all t-muted hover:t-heading flex items-center gap-1.5">
+          <span>💚</span>
+          <span>Fund &amp; Sponsor</span>
+        </button>
         <button onclick="switchTab('duplicates')" id="tab-duplicates" class="px-4 py-2 rounded-full text-xs font-medium transition-all t-muted hover:t-heading flex items-center gap-1.5">
           <span>Duplicates</span>
           <span id="nav-dup-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">0</span>
@@ -396,13 +400,14 @@
   <!-- ==================== VISIBLE DEMO DATA NOTICE BAR (32px) ==================== -->
   <div class="t-demo-bar w-full px-4 py-1 text-[11px] sm:text-xs font-medium text-center flex items-center justify-center gap-2">
     <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold uppercase tracking-wider shrink-0">Demo Data</span>
-    <span>24-city prototype using simulated environmental records stored in your browser. Not connected to live municipal systems or real-time sensors.</span>
+    <span>24-city prototype using simulated environmental records stored in your browser. Not connected to live municipal systems, real-time sensors, or live payment gateways.</span>
   </div>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 h-14 t-surface border-t flex items-center justify-around px-2">
     <button onclick="switchTab('map')" id="mtab-map" class="text-xs font-semibold t-accent">Atlas</button>
     <button onclick="switchTab('analytics')" id="mtab-analytics" class="text-xs font-medium t-muted">Impact</button>
+    <button onclick="switchTab('fund')" id="mtab-fund" class="text-xs font-medium t-muted">Fund</button>
     <button onclick="switchTab('duplicates')" id="mtab-duplicates" class="text-xs font-medium t-muted">Duplicates</button>
     <button onclick="switchTab('ledger')" id="mtab-ledger" class="text-xs font-medium t-muted">Ledger</button>
   </nav>
@@ -586,6 +591,11 @@
     </div>
 
     <div id="analytics-body" class="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 relative z-10 space-y-6"></div>
+  </section>
+
+  <!-- ==================== VIEW 2B: FUND & SPONSOR (BUSINESS VALUE) ==================== -->
+  <section id="view-fund" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-24 space-y-7 view-enter">
+    <div id="fund-view-body" class="space-y-7"></div>
   </section>
 
   <!-- ==================== VIEW 3: DUPLICATE CLUSTERS CENTER ==================== -->
@@ -784,6 +794,129 @@
           </button>
           <button onclick="closeCityAiBrief()" class="h-9 px-4 rounded-full t-surface border text-xs font-semibold t-heading">Close</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CITIZEN CONTRIBUTION MODAL (DEMO) ==================== -->
+  <div id="contribute-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="t-surface border rounded-2xl w-full max-w-lg t-shadow-float overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b t-border flex items-center justify-between">
+        <div>
+          <h2 class="font-serif font-bold text-lg t-heading">Contribute to a Verified Cleanup</h2>
+          <p class="text-[11px] t-muted">Chip in ₹250+ to fast-track hyperlocal remediation.</p>
+        </div>
+        <button onclick="closeContributeModal()" class="w-8 h-8 rounded-full t-soft border flex items-center justify-center text-sm t-heading">✕</button>
+      </div>
+      <form id="contribute-form" onsubmit="submitContribution(event)" class="p-6 space-y-4 text-xs">
+        <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-medium">
+          Demo Simulation — No real payment is processed. Stored locally in your browser.
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">Target Cleanup Campaign</label>
+          <select id="contrib-campaign" class="w-full h-9 px-3 rounded-xl t-soft border t-heading focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">Your Name</label>
+          <input id="contrib-name" type="text" required placeholder="e.g., Ananya Sharma" class="w-full h-9 px-3 rounded-xl t-soft border t-body focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">Contribution Amount (INR)</label>
+          <div class="grid grid-cols-4 gap-2 mb-2">
+            <button type="button" onclick="setContribAmount(250)" class="py-1.5 rounded-lg t-soft border font-mono font-semibold t-heading hover:border-emerald-500">₹250</button>
+            <button type="button" onclick="setContribAmount(500)" class="py-1.5 rounded-lg t-soft border font-mono font-semibold t-heading hover:border-emerald-500">₹500</button>
+            <button type="button" onclick="setContribAmount(1000)" class="py-1.5 rounded-lg t-soft border font-mono font-semibold t-heading hover:border-emerald-500">₹1,000</button>
+            <button type="button" onclick="setContribAmount(2500)" class="py-1.5 rounded-lg t-soft border font-mono font-semibold t-heading hover:border-emerald-500">₹2,500</button>
+          </div>
+          <input id="contrib-amount" type="number" min="250" step="50" value="500" required class="w-full h-9 px-3 rounded-xl t-soft border font-mono t-heading focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">Payment Mode (Simulated)</label>
+          <select id="contrib-mode" class="w-full h-9 px-3 rounded-xl t-soft border t-heading focus:outline-none">
+            <option value="Simulated UPI QR">Simulated UPI QR</option>
+            <option value="Simulated Card">Simulated Debit / Credit Card</option>
+            <option value="Simulated NetBanking">Simulated NetBanking</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">Support Note (Optional)</label>
+          <input id="contrib-note" type="text" placeholder="e.g., For lake aeration & silt removal" class="w-full h-9 px-3 rounded-xl t-soft border t-body focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2 border-t t-border">
+          <button type="button" onclick="closeContributeModal()" class="h-9 px-4 rounded-full t-soft border font-semibold t-heading">Cancel</button>
+          <button type="submit" class="h-9 px-5 rounded-full t-btn-primary font-semibold shadow-sm">Confirm &amp; Generate Receipt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CORPORATE SEC. 135 CSR GRANT MODAL (DEMO) ==================== -->
+  <div id="csr-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="t-surface border rounded-2xl w-full max-w-lg t-shadow-float overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b t-border flex items-center justify-between">
+        <div>
+          <h2 class="font-serif font-bold text-lg t-heading">Corporate Sec. 135 CSR Grant</h2>
+          <p class="text-[11px] t-muted">Adopt a verified environmental remediation hotspot with auditable logs.</p>
+        </div>
+        <button onclick="closeCsrModal()" class="w-8 h-8 rounded-full t-soft border flex items-center justify-center text-sm t-heading">✕</button>
+      </div>
+      <form id="csr-form" onsubmit="submitCsrGrant(event)" class="p-6 space-y-4 text-xs">
+        <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-medium">
+          Demo Simulation — Generates a simulated Sec. 135 CSR impact certificate.
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">Company / Organization Name</label>
+          <input id="csr-company" type="text" required placeholder="e.g., Deccan CleanTech Foundation" class="w-full h-9 px-3 rounded-xl t-soft border t-body focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">Adopt-a-Spot Campaign</label>
+          <select id="csr-campaign" class="w-full h-9 px-3 rounded-xl t-soft border t-heading focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">Grant Tier (INR)</label>
+          <div class="grid grid-cols-3 gap-2 mb-2">
+            <button type="button" onclick="setCsrAmount(100000)" class="py-1.5 rounded-lg t-soft border font-mono font-semibold t-heading hover:border-emerald-500">₹1,00,000</button>
+            <button type="button" onclick="setCsrAmount(250000)" class="py-1.5 rounded-lg t-soft border font-mono font-semibold t-heading hover:border-emerald-500">₹2,50,000</button>
+            <button type="button" onclick="setCsrAmount(500000)" class="py-1.5 rounded-lg t-soft border font-mono font-semibold t-heading hover:border-emerald-500">₹5,00,000</button>
+          </div>
+          <input id="csr-amount" type="number" min="50000" step="25000" value="250000" required class="w-full h-9 px-3 rounded-xl t-soft border font-mono t-heading focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">Settlement Channel (Demo)</label>
+          <select id="csr-mode" class="w-full h-9 px-3 rounded-xl t-soft border t-heading focus:outline-none">
+            <option value="Sec. 135 CSR · NEFT/RTGS (Demo)">Sec. 135 CSR · NEFT / RTGS (Demo)</option>
+            <option value="Sec. 135 CSR · NetBanking (Demo)">Sec. 135 CSR · NetBanking (Demo)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold t-heading mb-1">CSR Purpose / ESG Mandate Note</label>
+          <input id="csr-note" type="text" required placeholder="e.g., Schedule VII Environmental Sustainability — Lake Restoration" class="w-full h-9 px-3 rounded-xl t-soft border t-body focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2 border-t t-border">
+          <button type="button" onclick="closeCsrModal()" class="h-9 px-4 rounded-full t-soft border font-semibold t-heading">Cancel</button>
+          <button type="submit" class="h-9 px-5 rounded-full t-btn-primary font-semibold shadow-sm">Commit CSR Grant &amp; Print Receipt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PRINTABLE IMPACT RECEIPT MODAL ==================== -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-[55] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="t-surface border rounded-2xl w-full max-w-md t-shadow-float overflow-hidden my-auto">
+      <div class="bg-evergreen text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono uppercase tracking-widest text-emerald-300">EcoPulse India · Verified Impact Receipt</div>
+          <h3 class="font-serif font-bold text-xl mt-0.5">Contribution Confirmed</h3>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-lg">✓</div>
+      </div>
+      <div id="receipt-body" class="p-6 space-y-3 text-xs"></div>
+      <div class="px-6 py-4 border-t t-border flex items-center justify-between gap-2 t-soft">
+        <button onclick="window.print()" class="h-9 px-4 rounded-full t-btn-primary text-xs font-semibold flex items-center gap-1.5">
+          <span>🖨</span>
+          <span>Print / Save PDF Receipt</span>
+        </button>
+        <button onclick="closeReceiptModal()" class="h-9 px-4 rounded-full t-surface border text-xs font-semibold t-heading">Done</button>
       </div>
     </div>
   </div>
@@ -1587,6 +1720,16 @@ Nodal authority: ${getCityAuthority(city.id, city.name, city.state)}.`;
     // =========================================================================
     // 3. SINGLE SOURCE OF TRUTH METRICS ENGINE & HAVERSINE UTILITY
     // =========================================================================
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
     function computeMetrics(records) {
       const total = records.length;
       const pct = (n) => (total ? ((n / total) * 100).toFixed(1) : '0.0');
@@ -1648,6 +1791,7 @@ Nodal authority: ${getCityAuthority(city.id, city.name, city.state)}.`;
     let isPickingPin = false;
     let selectedPhotoUrl = CAT_PHOTOS['Water Pollution'];
     let currentDrawerId = null;
+    let fundFilter = 'all';
 
     let map = null;
     let baseTileLayer = null;
@@ -1655,13 +1799,403 @@ Nodal authority: ${getCityAuthority(city.id, city.name, city.state)}.`;
     let markerLayerGroup = null;
     let overlayLayerGroup = null;
 
-    function haversineKm(lat1, lng1, lat2, lng2) {
-      const R = 6371;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLng = (lng2 - lng1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) ** 2 +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    // =========================================================================
+    // 3B. BUSINESS VALUE & FUNDING ENGINE (LOCALSTORAGE PERSISTED)
+    // =========================================================================
+    const FUNDING_STORAGE_KEY = 'ecopulse_funding_v1';
+    const DISPATCH_COST_INR = 6500; // Estimated municipal dispatch cost saved per suppressed duplicate
+
+    const CAMPAIGN_TEMPLATES = [
+      { key: 'CMP-01', cityId: 'BLR', localityMatch: 'Bellandur Lake', target: 600000, goal: 'Floating trash booms, aeration units & outfall silt traps' },
+      { key: 'CMP-02', cityId: 'BLR', localityMatch: 'Whitefield', target: 250000, goal: 'Hazardous biomedical waste clearance & solar CCTV fencing' },
+      { key: 'CMP-03', cityId: 'DEL', localityMatch: 'Anand Vihar', target: 400000, goal: 'Anti-smog misting corridor & ward-level dust suppression' },
+      { key: 'CMP-04', cityId: 'DEL', localityMatch: 'Okhla Landfill', target: 500000, goal: 'Leachate containment bunds & methane flare monitoring' },
+      { key: 'CMP-05', cityId: 'MUM', localityMatch: 'Mithi River', target: 450000, goal: 'Stormwater trash-trap screens & desilting barge deployment' },
+      { key: 'CMP-06', cityId: 'CHE', localityMatch: 'Ennore Creek', target: 350000, goal: 'Mangrove buffer restoration & industrial outfall sampling' },
+      { key: 'CMP-07', cityId: 'HYD', localityMatch: 'Hussain Sagar', target: 300000, goal: 'Phytoremediation reed beds & dissolved oxygen telemetry' },
+      { key: 'CMP-08', cityId: 'KOL', localityMatch: 'East Kolkata Wetlands', target: 300000, goal: 'Wetland boundary demarcation & plastic-waste clearance' }
+    ];
+
+    let campaigns = [];
+    let fundingLedger = [];
+
+    function formatINR(amount) {
+      if (amount >= 100000) return `₹${(amount / 100000).toFixed(2)}L`;
+      return `₹${Math.round(amount).toLocaleString('en-IN')}`;
+    }
+
+    function initFundingData() {
+      campaigns = CAMPAIGN_TEMPLATES.map(tpl => {
+        const linked = issues.find(i => i.cityId === tpl.cityId && i.locality.toLowerCase().includes(tpl.localityMatch.toLowerCase()))
+          || issues.find(i => i.cityId === tpl.cityId)
+          || issues[0];
+        return {
+          ...tpl,
+          issueId: linked.id,
+          locality: linked.locality,
+          city: linked.city,
+          state: linked.state,
+          severity: linked.severity,
+          category: linked.category
+        };
+      });
+
+      const seededLedger = [
+        { id: 'RCP-9001', type: 'CSR', donor: 'ORR Tech Corridor ESG Alliance', campaignKey: 'CMP-01', issueId: campaigns[0].issueId, amount: 500000, mode: 'Sec. 135 CSR · NetBanking', note: 'For Bellandur Lake aeration & floating booms', date: '2 days ago' },
+        { id: 'RCP-9002', type: 'CSR', donor: 'Indus Green Energy Foundation', campaignKey: 'CMP-03', issueId: campaigns[2].issueId, amount: 400000, mode: 'Sec. 135 CSR · RTGS', note: 'Anand Vihar anti-smog misting & particulate monitors', date: '3 days ago' },
+        { id: 'RCP-9003', type: 'CSR', donor: 'Coastal Ports Sustainability Trust', campaignKey: 'CMP-05', issueId: campaigns[4].issueId, amount: 450000, mode: 'Sec. 135 CSR · NEFT', note: 'Mithi River stormwater trash-trap installation', date: '4 days ago' },
+        { id: 'RCP-9004', type: 'CITIZEN', donor: 'Rohan Kulkarni', campaignKey: 'CMP-01', issueId: campaigns[0].issueId, amount: 100000, mode: 'Simulated UPI QR', note: 'Resident Welfare Association pooled contribution', date: '1 day ago' },
+        { id: 'RCP-9005', type: 'CITIZEN', donor: 'Meera Nair', campaignKey: 'CMP-02', issueId: campaigns[1].issueId, amount: 15000, mode: 'Simulated Card', note: 'Clean up Whitefield dump site quickly', date: '1 day ago' },
+        { id: 'RCP-9006', type: 'CITIZEN', donor: 'Vikramaditya Rao', campaignKey: 'CMP-07', issueId: campaigns[6].issueId, amount: 25000, mode: 'Simulated UPI QR', note: 'For Hussain Sagar wetland reed beds', date: '5 hours ago' },
+        { id: 'RCP-9007', type: 'CITIZEN', donor: 'Priya Chatterjee', campaignKey: 'CMP-08', issueId: campaigns[7].issueId, amount: 10000, mode: 'Simulated NetBanking', note: 'Protect East Kolkata Wetlands buffer', date: '2 hours ago' }
+      ];
+
+      try {
+        const raw = localStorage.getItem(FUNDING_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            fundingLedger = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      fundingLedger = seededLedger;
+    }
+
+    function persistFundingLedger() {
+      try {
+        localStorage.setItem(FUNDING_STORAGE_KEY, JSON.stringify(fundingLedger));
+      } catch (e) {}
+    }
+
+    function getCampaignStats(camp) {
+      const entries = fundingLedger.filter(e => e.campaignKey === camp.key);
+      const raised = entries.reduce((s, e) => s + e.amount, 0);
+      const pct = Math.min(100, Math.round((raised / camp.target) * 100));
+      const hasCsr = entries.some(e => e.type === 'CSR');
+      return { raised, pct, backers: entries.length, hasCsr, isFunded: raised >= camp.target };
+    }
+
+    function setFundFilter(f) {
+      fundFilter = f;
+      renderFundView();
+    }
+
+    function renderFundView() {
+      const container = document.getElementById('fund-view-body');
+      if (!container) return;
+
+      const m = computeMetrics(issues);
+      const totalRaised = fundingLedger.reduce((s, e) => s + e.amount, 0);
+      const citizenBackers = fundingLedger.filter(e => e.type === 'CITIZEN').length;
+      const csrPartners = fundingLedger.filter(e => e.type === 'CSR').length;
+      const enriched = campaigns.map(c => ({ ...c, stats: getCampaignStats(c) }));
+      const fullyFundedCount = enriched.filter(c => c.stats.isFunded).length;
+      const suppressedDups = Math.max(0, m.duplicateReportsCount - m.dupClusterCount);
+      const municipalSavings = suppressedDups * DISPATCH_COST_INR;
+
+      const filteredCamps = enriched.filter(c => {
+        if (fundFilter === 'needs') return !c.stats.isFunded;
+        if (fundFilter === 'funded') return c.stats.isFunded;
+        return true;
+      });
+
+      container.innerHTML = `
+        <!-- A. DARK EVERGREEN HERO BANNER -->
+        <div class="rounded-3xl bg-gradient-to-br from-[#071A12] via-[#0D2B1D] to-[#092218] text-white p-6 sm:p-8 shadow-2xl border border-emerald-500/25 space-y-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="space-y-2.5 max-w-2xl">
+              <div class="flex flex-wrap items-center gap-2.5 text-[11px]">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono font-semibold uppercase tracking-wider">Community Crowdfund + Sec. 135 CSR</span>
+                <span class="text-emerald-200/80 font-medium">Simulated UPI QR • Card • NetBanking (Demo)</span>
+              </div>
+              <h1 class="font-serif font-bold text-2xl sm:text-4xl leading-tight">Fund Verified Cleanups &amp; Adopt-a-Spot</h1>
+              <p class="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
+                Chip in ₹250+ via simulated UPI/Card or commit a Corporate Sec. 135 CSR grant to fast-track remediation, support verified environmental hazards, and generate an instant printable impact receipt.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <button onclick="openContributeModal()" class="h-11 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#052E16] font-bold text-xs shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition-all">
+                <span>💚</span>
+                <span>Contribute Now</span>
+              </button>
+              <button onclick="openCsrModal()" class="h-11 px-5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/25 text-white font-semibold text-xs backdrop-blur-sm flex items-center gap-2 transition-all">
+                <span>🏛️</span>
+                <span>Corporate CSR Grant</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Dynamic KPI Cards inside Hero -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-200/70">Total Raised</div>
+              <div class="font-serif font-bold text-2xl text-emerald-400">${formatINR(totalRaised)}</div>
+              <div class="text-[10.5px] text-emerald-100/60">Crowdfund + CSR (Demo)</div>
+            </div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-200/70">Community Backers</div>
+              <div class="font-serif font-bold text-2xl text-sky-400">${citizenBackers}</div>
+              <div class="text-[10.5px] text-emerald-100/60">Citizen Contributors</div>
+            </div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-200/70">CSR Partners</div>
+              <div class="font-serif font-bold text-2xl text-amber-400">${csrPartners}</div>
+              <div class="text-[10.5px] text-emerald-100/60">Sec. 135 Adopted</div>
+            </div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-200/70">Fully Funded</div>
+              <div class="font-serif font-bold text-2xl text-emerald-300">${fullyFundedCount} / ${enriched.length}</div>
+              <div class="text-[10.5px] text-emerald-100/60">100% Fast-Tracked</div>
+            </div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1 col-span-2 sm:col-span-1">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-200/70">Municipal Savings</div>
+              <div class="font-serif font-bold text-2xl text-white">${formatINR(municipalSavings)}</div>
+              <div class="text-[10.5px] text-emerald-100/60">${suppressedDups} duplicates suppressed</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. TWO-COLUMN LAYOUT: ACTIVE CAMPAIGNS (~65%) + CONTRIBUTORS LEDGER (~35%) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Active Remediation Campaigns -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="font-serif font-bold text-xl t-heading flex items-center gap-2">
+                <span>🌿</span>
+                <span>Active Remediation Campaigns</span>
+              </h2>
+              <div class="flex items-center gap-1.5 text-xs">
+                <button onclick="setFundFilter('all')" class="px-3 py-1.5 rounded-full font-semibold transition-all ${fundFilter === 'all' ? 't-btn-primary' : 't-soft border t-muted hover:t-heading'}">All Active (${enriched.length})</button>
+                <button onclick="setFundFilter('needs')" class="px-3 py-1.5 rounded-full font-semibold transition-all ${fundFilter === 'needs' ? 't-btn-primary' : 't-soft border t-muted hover:t-heading'}">Needs Funding</button>
+                <button onclick="setFundFilter('funded')" class="px-3 py-1.5 rounded-full font-semibold transition-all ${fundFilter === 'funded' ? 't-btn-primary' : 't-soft border t-muted hover:t-heading'}">100% Funded</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filteredCamps.map(c => `
+                <div class="card-hover t-surface border rounded-2xl p-4 t-shadow flex flex-col justify-between gap-3.5">
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border ${SEV_META[c.severity].badge}">${c.severity}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${c.stats.isFunded ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'}">
+                        ${c.stats.isFunded ? '✓ 100% Funded' : `${c.stats.pct}% Funded`}
+                      </span>
+                    </div>
+                    <div>
+                      <div class="font-serif font-bold text-base t-heading leading-snug">${c.locality} · ${c.city}</div>
+                      <div class="text-[11px] font-mono t-accent mt-0.5">${c.issueId} · ${c.category}</div>
+                    </div>
+                    <p class="text-xs t-muted leading-relaxed">${c.goal}</p>
+
+                    <!-- Funding Progress Bar -->
+                    <div class="space-y-1.5 pt-1">
+                      <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-mono font-bold t-heading">${formatINR(c.stats.raised)} <span class="font-normal t-muted">/ ${formatINR(c.target)}</span></span>
+                        <span class="font-mono font-semibold t-accent">${c.stats.pct}%</span>
+                      </div>
+                      <div class="h-2 rounded-full t-soft overflow-hidden">
+                        <div style="width:${c.stats.pct}%" class="h-full rounded-full ${c.stats.isFunded ? 'bg-emerald-500' : 'bg-amber-500'} transition-all duration-500"></div>
+                      </div>
+                      <div class="flex items-center justify-between text-[10.5px] t-muted">
+                        <span>${c.stats.backers} ${c.stats.backers === 1 ? 'backer' : 'backers'}</span>
+                        ${c.stats.hasCsr ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold text-[10px]">Sec. 135 CSR Adopted</span>` : `<span>Open for CSR Adoption</span>`}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2 pt-2 border-t t-border">
+                    <button onclick="openContributeModal('${c.key}')" class="flex-1 py-2 px-3 rounded-xl t-btn-primary text-xs font-semibold transition-all">Back This Cleanup</button>
+                    <button onclick="openDrawer('${c.issueId}')" class="py-2 px-3 rounded-xl t-soft border text-xs font-semibold t-heading hover:border-emerald-500">View Dossier</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Right: Contributors & Sponsors Ledger -->
+          <div class="lg:col-span-4 t-surface border rounded-2xl p-5 t-shadow space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-serif font-bold text-base t-heading uppercase tracking-wide text-xs">Contributors &amp; Sponsors</h3>
+                <p class="text-[11px] t-muted mt-0.5">Simulated verified civic ledger (stored locally)</p>
+              </div>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            </div>
+            <div class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
+              ${fundingLedger.map(entry => `
+                <div class="p-3 rounded-xl t-soft border space-y-1 text-xs">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      ${entry.type === 'CSR'
+                        ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[9.5px] font-bold shrink-0">CSR</span>`
+                        : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono text-[9.5px] font-bold shrink-0">CITIZEN</span>`}
+                      <span class="font-semibold t-heading truncate">${entry.donor}</span>
+                    </div>
+                    <span class="font-mono font-bold t-accent shrink-0">+${formatINR(entry.amount)}</span>
+                  </div>
+                  <div class="text-[10.5px] t-muted">Backed <span class="font-mono font-semibold t-heading">${entry.issueId}</span> · ${entry.mode}</div>
+                  ${entry.note ? `<div class="text-[11px] italic t-body">"${entry.note}"</div>` : ''}
+                  <div class="text-[10px] t-muted font-mono pt-0.5">${entry.id} · ${entry.date}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- C. BUSINESS VALUE & SUSTAINABILITY MODEL (4-CARD JUDGE GRID) -->
+        <div class="space-y-4 pt-2">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider t-accent font-semibold">Revenue &amp; Impact Architecture</span>
+            <h2 class="font-serif font-bold text-2xl t-heading mt-0.5">Business Value &amp; Sustainability Model</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card-hover t-surface border rounded-2xl p-5 t-shadow space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base font-bold">₹</div>
+              <div class="font-serif font-bold text-base t-heading">Municipal Cost Savings (B2G)</div>
+              <p class="text-xs t-muted leading-relaxed">
+                1.5 km Haversine duplicate suppression currently consolidates <span class="font-mono font-semibold t-heading">${suppressedDups}</span> redundant reports, saving an estimated <span class="font-mono font-semibold t-accent">${formatINR(municipalSavings)}</span> in avoided field dispatches.
+              </p>
+            </div>
+            <div class="card-hover t-surface border rounded-2xl p-5 t-shadow space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base font-bold">🏛</div>
+              <div class="font-serif font-bold text-base t-heading">Corporate Sec. 135 CSR (B2B)</div>
+              <p class="text-xs t-muted leading-relaxed">
+                Enables Indian enterprises to adopt verified environmental hotspots with geo-tagged evidence logs and printable Schedule VII impact certificates.
+              </p>
+            </div>
+            <div class="card-hover t-surface border rounded-2xl p-5 t-shadow space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-base font-bold">💚</div>
+              <div class="font-serif font-bold text-base t-heading">Citizen Micro-Funding (B2C)</div>
+              <p class="text-xs t-muted leading-relaxed">
+                Hyperlocal ₹250+ community co-funding accelerates urgent cleanups with transparent 5-stage progress tracking and zero-spam Like voting.
+              </p>
+            </div>
+            <div class="card-hover t-surface border rounded-2xl p-5 t-shadow space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center text-base font-bold">📊</div>
+              <div class="font-serif font-bold text-base t-heading">Municipal SaaS &amp; ESG Analytics</div>
+              <p class="text-xs t-muted leading-relaxed">
+                Turnkey command center, AI remediation briefs, and exportable CSV/API action ledgers licensable to Urban Local Bodies (ULBs) &amp; SPCBs.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function populateCampaignSelects(preselectKey) {
+      const opts = campaigns.map(c => `<option value="${c.key}" ${c.key === preselectKey ? 'selected' : ''}>${c.locality}, ${c.city} (${c.issueId})</option>`).join('');
+      const el1 = document.getElementById('contrib-campaign');
+      const el2 = document.getElementById('csr-campaign');
+      if (el1) el1.innerHTML = opts;
+      if (el2) el2.innerHTML = opts;
+    }
+
+    function openContributeModal(campaignKey) {
+      populateCampaignSelects(campaignKey || campaigns[0]?.key);
+      document.getElementById('contribute-modal').classList.remove('hidden');
+    }
+
+    function closeContributeModal() {
+      document.getElementById('contribute-modal').classList.add('hidden');
+    }
+
+    function setContribAmount(val) {
+      document.getElementById('contrib-amount').value = val;
+    }
+
+    function openCsrModal(campaignKey) {
+      populateCampaignSelects(campaignKey || campaigns[0]?.key);
+      document.getElementById('csr-modal').classList.remove('hidden');
+    }
+
+    function closeCsrModal() {
+      document.getElementById('csr-modal').classList.add('hidden');
+    }
+
+    function setCsrAmount(val) {
+      document.getElementById('csr-amount').value = val;
+    }
+
+    function submitContribution(e) {
+      e.preventDefault();
+      const key = document.getElementById('contrib-campaign').value;
+      const camp = campaigns.find(c => c.key === key) || campaigns[0];
+      const donor = document.getElementById('contrib-name').value.trim();
+      const amount = Number(document.getElementById('contrib-amount').value);
+      const mode = document.getElementById('contrib-mode').value;
+      const note = document.getElementById('contrib-note').value.trim();
+
+      const entry = {
+        id: `RCP-${Math.floor(10000 + Math.random() * 89999)}`,
+        type: 'CITIZEN',
+        donor,
+        campaignKey: camp.key,
+        issueId: camp.issueId,
+        amount,
+        mode,
+        note: note || `Supported ${camp.locality} cleanup`,
+        date: 'Just now'
+      };
+      fundingLedger.unshift(entry);
+      persistFundingLedger();
+      closeContributeModal();
+      document.getElementById('contribute-form').reset();
+      if (activeTab === 'fund') renderFundView();
+      if (currentDrawerId === camp.issueId) openDrawer(camp.issueId);
+      openReceiptModal(entry, camp);
+      showToast(`💚 Thank you, ${donor}! ${formatINR(amount)} logged for ${camp.locality}.`);
+    }
+
+    function submitCsrGrant(e) {
+      e.preventDefault();
+      const key = document.getElementById('csr-campaign').value;
+      const camp = campaigns.find(c => c.key === key) || campaigns[0];
+      const donor = document.getElementById('csr-company').value.trim();
+      const amount = Number(document.getElementById('csr-amount').value);
+      const mode = document.getElementById('csr-mode').value;
+      const note = document.getElementById('csr-note').value.trim();
+
+      const entry = {
+        id: `CSR-${Math.floor(10000 + Math.random() * 89999)}`,
+        type: 'CSR',
+        donor,
+        campaignKey: camp.key,
+        issueId: camp.issueId,
+        amount,
+        mode,
+        note,
+        date: 'Just now'
+      };
+      fundingLedger.unshift(entry);
+      persistFundingLedger();
+      closeCsrModal();
+      document.getElementById('csr-form').reset();
+      if (activeTab === 'fund') renderFundView();
+      if (currentDrawerId === camp.issueId) openDrawer(camp.issueId);
+      openReceiptModal(entry, camp);
+      showToast(`🏛️ Sec. 135 CSR Grant of ${formatINR(amount)} logged for ${camp.locality}!`);
+    }
+
+    function openReceiptModal(entry, camp) {
+      const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      document.getElementById('receipt-body').innerHTML = `
+        <div class="flex justify-between py-1.5 border-b t-border"><span class="t-muted">Receipt ID</span><span class="font-mono font-bold t-heading">${entry.id}</span></div>
+        <div class="flex justify-between py-1.5 border-b t-border"><span class="t-muted">Date &amp; Time</span><span class="font-mono t-heading">${nowStr}</span></div>
+        <div class="flex justify-between py-1.5 border-b t-border"><span class="t-muted">${entry.type === 'CSR' ? 'Corporate Partner' : 'Citizen Backer'}</span><span class="font-semibold t-heading">${entry.donor}</span></div>
+        <div class="flex justify-between py-1.5 border-b t-border"><span class="t-muted">Remediation Spot</span><span class="font-semibold t-heading">${camp.locality}, ${camp.city} (${camp.issueId})</span></div>
+        <div class="flex justify-between py-1.5 border-b t-border"><span class="t-muted">Amount Committed</span><span class="font-mono font-bold text-base t-accent">${formatINR(entry.amount)}</span></div>
+        <div class="flex justify-between py-1.5 border-b t-border"><span class="t-muted">Payment Mode</span><span class="t-heading">${entry.mode}</span></div>
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10.5px]">
+          Prototype Demonstration Receipt — No real financial transaction occurred.
+        </div>
+      `;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
     }
 
     function showToast(msg) {
@@ -2082,6 +2616,8 @@ Nodal authority: ${getCityAuthority(city.id, city.name, city.state)}.`;
       const linkedDups = item.duplicateGroupId
         ? issues.filter(x => x.duplicateGroupId === item.duplicateGroupId && x.id !== item.id)
         : [];
+      const linkedCamp = campaigns.find(c => c.issueId === item.id);
+      const campStats = linkedCamp ? getCampaignStats(linkedCamp) : null;
 
       document.getElementById('drawer-content').innerHTML = `
         <div class="relative h-52 bg-evergreen overflow-hidden">
@@ -2139,6 +2675,23 @@ Nodal authority: ${getCityAuthority(city.id, city.name, city.state)}.`;
               <span class="font-mono font-bold">(${item.likes})</span>
             </button>
           </div>
+
+          ${linkedCamp ? `
+            <!-- Cross-Linked Cleanup Funding Strip -->
+            <div class="rounded-xl p-3.5 bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold t-accent text-[11px] uppercase tracking-wider">💚 Active Cleanup Fund (${campStats.pct}%)</span>
+                <span class="font-mono font-bold t-heading text-[11px]">${formatINR(campStats.raised)} / ${formatINR(linkedCamp.target)}</span>
+              </div>
+              <div class="h-1.5 rounded-full t-soft overflow-hidden">
+                <div style="width:${campStats.pct}%" class="h-full rounded-full bg-emerald-500"></div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-[10.5px] t-muted">${campStats.backers} backers · Sec. 135 CSR eligible</span>
+                <button onclick="openContributeModal('${linkedCamp.key}')" class="px-3 py-1 rounded-full t-btn-primary text-[11px] font-semibold">Fund This Cleanup</button>
+              </div>
+            </div>
+          ` : ''}
 
           <p class="t-body leading-relaxed">${item.description}</p>
 
@@ -2768,7 +3321,7 @@ Nodal authority: ${getCityAuthority(city.id, city.name, city.state)}.`;
     // =========================================================================
     function switchTab(tab) {
       activeTab = tab;
-      ['map', 'analytics', 'duplicates', 'ledger'].forEach(t => {
+      ['map', 'analytics', 'fund', 'duplicates', 'ledger'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         if (btn) {
@@ -2782,6 +3335,7 @@ Nodal authority: ${getCityAuthority(city.id, city.name, city.state)}.`;
 
       if (tab === 'map' && map) setTimeout(() => map.invalidateSize(), 120);
       if (tab === 'analytics') renderAnalytics();
+      if (tab === 'fund') renderFundView();
       if (tab === 'duplicates') renderDuplicates();
       if (tab === 'ledger') renderLedger();
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2792,6 +3346,7 @@ Nodal authority: ${getCityAuthority(city.id, city.name, city.state)}.`;
       loadSavedLikes();
       loadAiCache();
       buildInitialDataset();
+      initFundingData();
       populateDropdowns();
       renderRegionPills();
       initMap();

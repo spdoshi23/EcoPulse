@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoPulse India — Citizen Environmental Watch &amp; Action Network</title>
+
+  <!-- Google Fonts: Playfair Display, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            evergreen: '#0D2B1D',
+            emeraldBrand: '#15803D',
+            mist: '#F4F7F4',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #F4F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-soft: #F1F5F2;
+      --bg-glass: rgba(255, 255, 255, 0.94);
+      --border-subtle: #E2E8F0;
+      --text-heading: #0D2B1D;
+      --text-body: #1E293B;
+      --text-muted: #64748B;
+      --accent: #15803D;
+      --accent-hover: #166534;
+      --shadow-card: 0 4px 20px rgba(13, 43, 29, 0.06);
+      --shadow-float: 0 12px 32px rgba(13, 43, 29, 0.14);
+    }
+
+    html.dark {
+      --bg-page: #0B1410;
+      --bg-surface: #172820;
+      --bg-soft: #121F19;
+      --bg-glass: rgba(18, 31, 25, 0.94);
+      --border-subtle: #233B30;
+      --text-heading: #ECFDF5;
+      --text-body: #D1FAE5;
+      --text-muted: #94A3B8;
+      --accent: #22C55E;
+      --accent-hover: #16A34A;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Theme Utility Classes */
+    .t-surface { background-color: var(--bg-surface); border-color: var(--border-subtle); }
+    .t-soft { background-color: var(--bg-soft); border-color: var(--border-subtle); }
+    .t-glass { background-color: var(--bg-glass); border-color: var(--border-subtle); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .t-heading { color: var(--text-heading); }
+    .t-body { color: var(--text-body); }
+    .t-muted { color: var(--text-muted); }
+    .t-border { border-color: var(--border-subtle); }
+    .t-accent { color: var(--accent); }
+    .t-btn-primary { background-color: var(--accent); color: #FFFFFF; }
+    .t-btn-primary:hover { background-color: var(--accent-hover); }
+    .t-shadow { box-shadow: var(--shadow-card); }
+    .t-shadow-float { box-shadow: var(--shadow-float); }
+
+    /* Map Container Explicit Height */
+    #map-wrapper {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 64px);
+      min-height: 520px;
+      background-color: #0D1F17;
+    }
+    #leaflet-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Leaflet Overrides - NEVER transform .leaflet-marker-icon directly! */
+    .leaflet-div-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+    .leaflet-control-zoom {
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 12px !important;
+      overflow: hidden;
+      box-shadow: var(--shadow-float) !important;
+      margin-bottom: 72px !important;
+      margin-right: 16px !important;
+    }
+    .leaflet-control-zoom a {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-heading) !important;
+      border-bottom-color: var(--border-subtle) !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background-color: var(--bg-soft) !important;
+    }
+    .leaflet-tooltip.eco-tooltip {
+      background: var(--bg-surface);
+      color: var(--text-heading);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      box-shadow: var(--shadow-float);
+    }
+    .leaflet-tooltip.eco-tooltip::before {
+      border-top-color: var(--bg-surface);
+    }
+
+    /* Safe Inner Marker Animations (Only applied to child elements) */
+    .city-cluster-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: rgba(13, 43, 29, 0.94);
+      color: #FFFFFF;
+      border: 2px solid #34D399;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .city-cluster-inner:hover {
+      transform: scale(1.08);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), 0 0 0 4px rgba(52, 211, 153, 0.25);
+    }
+    .city-cluster-badge {
+      background: #22C55E;
+      color: #052E16;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 9999px;
+    }
+
+    .pin-outer {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pin-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      opacity: 0.45;
+      animation: ecoPulse 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    .pin-inner {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pin-outer:hover .pin-inner {
+      transform: scale(1.25);
+    }
+
+    @keyframes ecoPulse {
+      0% { transform: scale(0.8); opacity: 0.65; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    /* Safe View Entrance & Micro-Interactions (Always visible by default) */
+    @keyframes fadeSlideUp {
+      from { opacity: 0.2; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-hover {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-float);
+    }
+    .img-zoom {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-hover:hover .img-zoom {
+      transform: scale(1.05);
+    }
+
+    .ledger-row {
+      transition: background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .ledger-row:hover {
+      background-color: var(--bg-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .theme-icon-spin {
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+    #theme-toggle-btn:hover .theme-icon-spin {
+      transform: rotate(28deg) scale(1.1);
+    }
+
+    @keyframes likePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .like-pop {
+      animation: likePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY TOP NAVBAR (64px) ==================== -->
+  <header class="sticky top-0 z-40 h-16 t-surface border-b t-shadow">
+    <div class="max-w-[1600px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="switchTab('map')">
+        <div class="w-9 h-9 rounded-xl bg-evergreen text-emerald-400 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-serif font-bold text-lg leading-none t-heading">EcoPulse India</div>
+          <div class="text-[10.5px] font-medium t-muted tracking-wide mt-0.5">National Environmental Watch</div>
+        </div>
+      </div>
+
+      <!-- Center Navigation Tabs (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-1.5">
+        <button onclick="switchTab('map')" id="tab-map" class="px-4 py-2 rounded-full text-xs font-semibold transition-all t-btn-primary">Live Atlas</button>
+        <button onclick="switchTab('analytics')" id="tab-analytics" class="px-4 py-2 rounded-full text-xs font-medium transition-all t-muted hover:t-heading">National Impact</button>
+        <button onclick="switchTab('duplicates')" id="tab-duplicates" class="px-4 py-2 rounded-full text-xs font-medium transition-all t-muted hover:t-heading flex items-center gap-1.5">
+          <span>Duplicates</span>
+          <span id="nav-dup-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">0</span>
+        </button>
+        <button onclick="switchTab('ledger')" id="tab-ledger" class="px-4 py-2 rounded-full text-xs font-medium transition-all t-muted hover:t-heading">Action Ledger</button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Citizen / Official Mode Toggle -->
+        <div class="hidden sm:inline-flex items-center t-soft border rounded-full p-0.5 text-xs">
+          <button onclick="setOfficialMode(false)" id="role-citizen" class="px-3 py-1 rounded-full t-surface font-semibold t-heading shadow-xs transition-all">Citizen</button>
+          <button onclick="setOfficialMode(true)" id="role-official" class="px-3 py-1 rounded-full t-muted font-medium transition-all">Official</button>
+        </div>
+        <button onclick="toggleOfficialMode()" id="role-mobile-btn" class="sm:hidden px-2.5 py-1.5 rounded-full t-soft border text-[11px] font-semibold t-heading">Citizen</button>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Toggle Light / Dark Mode" class="h-9 px-3 rounded-full t-soft border text-xs font-semibold t-heading flex items-center gap-1.5 transition-colors hover:border-emerald-500">
+          <span id="theme-icon" class="theme-icon-spin text-sm">🌙</span>
+          <span id="theme-label" class="hidden md:inline">Dark</span>
+        </button>
+
+        <!-- Primary CTA -->
+        <button onclick="openReportModal()" class="h-9 px-3.5 sm:px-4 rounded-full t-btn-primary text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+          <span class="text-sm font-bold leading-none">+</span>
+          <span>Report Issue</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 h-14 t-surface border-t flex items-center justify-around px-2">
+    <button onclick="switchTab('map')" id="mtab-map" class="text-xs font-semibold t-accent">Atlas</button>
+    <button onclick="switchTab('analytics')" id="mtab-analytics" class="text-xs font-medium t-muted">Impact</button>
+    <button onclick="switchTab('duplicates')" id="mtab-duplicates" class="text-xs font-medium t-muted">Duplicates</button>
+    <button onclick="switchTab('ledger')" id="mtab-ledger" class="text-xs font-medium t-muted">Ledger</button>
+  </nav>
+
+  <!-- ==================== VIEW 1: LIVE ATLAS (FULL-BLEED MAP) ==================== -->
+  <main id="view-map" class="relative w-full">
+    <div id="map-wrapper">
+      <!-- Real Leaflet Interactive Map -->
+      <div id="leaflet-map"></div>
+
+      <!-- Offline / Vector India Fallback Layer (shown only when Vector mode is selected) -->
+      <div id="vector-india-overlay" class="hidden absolute inset-0 z-10 bg-[#0B1D14] flex flex-col items-center justify-center p-6 overflow-hidden">
+        <div class="text-center mb-3">
+          <span class="px-3 py-1 rounded-full bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono">OFFLINE VECTOR INDIA ATLAS — CLICK ANY CITY</span>
+        </div>
+        <svg id="vector-india-svg" viewBox="0 0 600 680" class="w-full max-w-xl h-[75vh] drop-shadow-2xl">
+          <!-- Stylized India Silhouette -->
+          <path d="M235,35 L278,28 L315,62 L305,105 L345,148 L398,175 L455,172 L505,155 L542,175 L525,218 L485,228 L475,275 L445,260 L432,218 L398,222 L385,268 L365,305 L325,350 L295,415 L268,485 L235,558 L208,615 L188,585 L165,505 L145,420 L122,340 L95,295 L68,265 L95,232 L118,195 L155,155 L188,118 L205,72 Z"
+                fill="#133324" stroke="#34D399" stroke-width="2.5" stroke-linejoin="round" />
+          <g id="vector-city-nodes"></g>
+        </svg>
+      </div>
+
+      <!-- Pin Pick Mode Banner -->
+      <div id="pin-pick-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-30 px-5 py-2.5 rounded-full bg-evergreen text-white border border-emerald-400 shadow-xl flex items-center gap-3 text-xs font-semibold">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>Click anywhere on the map to set exact issue coordinates</span>
+        <button onclick="cancelPinPick()" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px]">Cancel</button>
+      </div>
+
+      <!-- Top-Center Floating City Selector & Region Quick-Jump Bar -->
+      <div class="hidden md:flex items-center gap-2 absolute top-4 left-1/2 -translate-x-1/2 z-20 t-glass border rounded-full px-3 py-1.5 t-shadow-float max-w-[92vw]">
+        <select id="top-city-select" onchange="selectCity(this.value)" class="t-soft border rounded-full px-3 py-1.5 text-xs font-semibold t-heading focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+          <option value="ALL">All India (24 Cities)</option>
+        </select>
+        <div class="h-5 w-px t-border border-r"></div>
+        <div id="region-pills" class="flex items-center gap-1 overflow-x-auto"></div>
+      </div>
+
+      <!-- Top-Right Compact Map Layers Popover -->
+      <div class="absolute top-4 right-4 z-20 flex flex-col items-end gap-2">
+        <button onclick="toggleLayersPopover()" class="h-10 px-3.5 rounded-full t-glass border t-shadow-float text-xs font-semibold t-heading flex items-center gap-2 hover:border-emerald-500 transition-colors">
+          <svg class="w-4 h-4 t-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Layers</span>
+        </button>
+        <div id="layers-popover" class="hidden w-52 t-glass border rounded-2xl p-3.5 t-shadow-float space-y-2.5 text-xs">
+          <div class="font-semibold t-heading text-[11px] uppercase tracking-wider">Map Overlays</div>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="t-body">Impact Zones</span>
+            <input type="checkbox" id="toggle-zones" checked onchange="renderMapLayers()" class="accent-emerald-600 w-4 h-4 rounded" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="t-body">Duplicate Links</span>
+            <input type="checkbox" id="toggle-dups" checked onchange="renderMapLayers()" class="accent-amber-500 w-4 h-4 rounded" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="t-body">Problem Labels</span>
+            <input type="checkbox" id="toggle-labels" onchange="renderMapLayers()" class="accent-emerald-600 w-4 h-4 rounded" />
+          </label>
+        </div>
+
+        <!-- Floating City Focus Card (Shown when a specific city is selected) -->
+        <div id="city-focus-card" class="hidden w-64 t-glass border rounded-2xl p-4 t-shadow-float space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="focus-city-name" class="font-serif font-bold text-base t-heading leading-tight">Bengaluru</div>
+              <div id="focus-city-state" class="text-[11px] t-muted mt-0.5">Karnataka</div>
+            </div>
+            <button onclick="selectCity('ALL')" class="px-2.5 py-1 rounded-full t-soft border text-[10.5px] font-semibold t-heading hover:border-emerald-500">← All India</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="t-soft border rounded-xl p-2">
+              <div id="focus-stat-total" class="font-mono font-bold text-sm t-heading">0</div>
+              <div class="text-[9.5px] t-muted">Localities</div>
+            </div>
+            <div class="t-soft border rounded-xl p-2">
+              <div id="focus-stat-crit" class="font-mono font-bold text-sm text-red-500">0</div>
+              <div class="text-[9.5px] t-muted">Critical</div>
+            </div>
+            <div class="t-soft border rounded-xl p-2">
+              <div id="focus-stat-dups" class="font-mono font-bold text-sm text-amber-500">0</div>
+              <div class="text-[9.5px] t-muted">Duplicates</div>
+            </div>
+            <div class="t-soft border rounded-xl p-2">
+              <div id="focus-stat-prog" class="font-mono font-bold text-sm text-sky-500">0</div>
+              <div class="text-[9.5px] t-muted">In Progress</div>
+            </div>
+            <div class="t-soft border rounded-xl p-2">
+              <div id="focus-stat-res" class="font-mono font-bold text-sm t-accent">0</div>
+              <div class="text-[9.5px] t-muted">Resolved</div>
+            </div>
+            <div class="t-soft border rounded-xl p-2">
+              <div id="focus-stat-likes" class="font-mono font-bold text-sm text-rose-500">0</div>
+              <div class="text-[9.5px] t-muted">Likes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left Collapsible Floating Field Explorer Card (340px) -->
+      <aside id="field-explorer" class="absolute top-4 left-4 bottom-16 lg:bottom-4 z-20 w-[320px] sm:w-[340px] max-w-[calc(100vw-32px)] t-glass border rounded-2xl t-shadow-float flex flex-col overflow-hidden transition-all duration-300">
+        <!-- Explorer Header -->
+        <div class="p-3.5 border-b t-border flex items-center justify-between gap-2 shrink-0">
+          <div>
+            <h2 class="font-serif font-bold text-sm t-heading">Field Explorer</h2>
+            <p id="explorer-summary" class="text-[11px] t-muted">Loading national reports...</p>
+          </div>
+          <button onclick="toggleExplorer()" id="explorer-collapse-btn" title="Collapse Panel" class="w-8 h-8 rounded-full t-soft border flex items-center justify-center text-xs t-heading hover:border-emerald-500">◀</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="p-3 border-b t-border space-y-2 shrink-0">
+          <input id="filter-search" type="text" oninput="applyFilters()" placeholder="Search locality, city, issue, ID..." class="w-full h-9 px-3 rounded-xl t-soft border text-xs t-body placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="filter-city" onchange="selectCity(this.value)" class="h-8 px-2 rounded-lg t-soft border text-[11px] t-heading focus:outline-none">
+              <option value="ALL">All Cities</option>
+            </select>
+            <select id="filter-category" onchange="applyFilters()" class="h-8 px-2 rounded-lg t-soft border text-[11px] t-heading focus:outline-none">
+              <option value="ALL">All Types</option>
+            </select>
+            <select id="filter-severity" onchange="applyFilters()" class="h-8 px-2 rounded-lg t-soft border text-[11px] t-heading focus:outline-none">
+              <option value="ALL">All Severity</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="filter-sort" onchange="applyFilters()" class="h-8 px-2 rounded-lg t-soft border text-[11px] t-heading focus:outline-none">
+              <option value="recent">Sort: Recent</option>
+              <option value="likes">Sort: Most Liked</option>
+              <option value="severity">Sort: Severity</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Scrollable Locality Cards -->
+        <div id="locality-feed" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </aside>
+
+      <!-- Re-open Explorer Button (when collapsed) -->
+      <button onclick="toggleExplorer()" id="explorer-expand-btn" class="hidden absolute top-4 left-4 z-20 h-10 px-4 rounded-full t-glass border t-shadow-float text-xs font-semibold t-heading flex items-center gap-2 hover:border-emerald-500">
+        <span>▶</span>
+        <span>Field Explorer</span>
+      </button>
+
+      <!-- Bottom-Right Map Style Switcher Pill -->
+      <div class="absolute bottom-16 lg:bottom-5 right-4 z-20 t-glass border rounded-full p-1 t-shadow-float flex items-center gap-1 text-[11px] font-semibold">
+        <button onclick="setMapStyle('satellite')" id="mstyle-satellite" class="px-3 py-1.5 rounded-full t-btn-primary transition-all">Satellite</button>
+        <button onclick="setMapStyle('streets')" id="mstyle-streets" class="px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all">Streets</button>
+        <button onclick="setMapStyle('terrain')" id="mstyle-terrain" class="px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all">Terrain</button>
+        <button onclick="setMapStyle('dark')" id="mstyle-dark" class="px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all">Dark</button>
+        <button onclick="setMapStyle('vector')" id="mstyle-vector" class="px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all">Vector</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: NATIONAL IMPACT & ANALYTICS ==================== -->
+  <section id="view-analytics" class="hidden pb-20 view-enter">
+    <!-- Editorial Hero Banner -->
+    <div class="relative w-full h-72 sm:h-80 bg-evergreen overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1600&q=80" onerror="this.style.display='none'" alt="Indian Forest Conservation" class="w-full h-full object-cover opacity-45" />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0D2B1D] via-[#0D2B1D]/60 to-transparent"></div>
+      <div class="absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 flex flex-col justify-end pb-8 text-white">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-mono uppercase tracking-wider">National Conservation Telemetry</span>
+            <h1 class="font-serif font-bold text-3xl sm:text-4xl leading-tight">India Environmental Impact &amp; Action Index</h1>
+            <p class="text-sm text-emerald-100/85">Real-time citizen reporting, AI severity triage, and municipal remediation across 24 major Indian cities.</p>
+          </div>
+          <div class="shrink-0">
+            <select id="analytics-city-filter" onchange="renderAnalytics()" class="h-10 px-4 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white text-xs font-semibold focus:outline-none cursor-pointer">
+              <option value="ALL" class="text-slate-900">All India (24 Cities)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="analytics-body" class="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 relative z-10 space-y-6"></div>
+  </section>
+
+  <!-- ==================== VIEW 3: DUPLICATE CLUSTERS CENTER ==================== -->
+  <section id="view-duplicates" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-20 space-y-6 view-enter">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-[11px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-semibold">1.5 km Haversine Spatial Clustering</span>
+        <h1 class="font-serif font-bold text-2xl sm:text-3xl t-heading mt-1">Flagged Duplicate Complaint Clusters</h1>
+        <p class="text-xs sm:text-sm t-muted mt-1">Nearby citizen reports of the same environmental hazard are automatically grouped to prevent redundant municipal dispatch.</p>
+      </div>
+      <div id="dup-actions-bar" class="shrink-0"></div>
+    </div>
+    <div id="duplicates-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+  </section>
+
+  <!-- ==================== VIEW 4: ACTION LEDGER ==================== -->
+  <section id="view-ledger" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-20 space-y-5 view-enter">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="font-serif font-bold text-2xl sm:text-3xl t-heading">National Action Ledger</h1>
+        <p class="text-xs sm:text-sm t-muted mt-1">Auditable registry of all citizen-reported environmental issues and civic remediation stages.</p>
+      </div>
+      <button onclick="exportLedgerCSV()" class="h-10 px-5 rounded-full t-btn-primary text-xs font-semibold shadow-sm flex items-center gap-2 self-start sm:self-auto">
+        <span>⬇</span>
+        <span>Export CSV</span>
+      </button>
+    </div>
+
+    <!-- Ledger Filter Bar -->
+    <div class="t-surface border rounded-2xl p-4 t-shadow grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <input id="ledger-search" type="text" oninput="renderLedger()" placeholder="Search ID, locality, title..." class="lg:col-span-2 h-9 px-3 rounded-xl t-soft border text-xs t-body focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <select id="ledger-city" onchange="renderLedger()" class="h-9 px-3 rounded-xl t-soft border text-xs t-heading focus:outline-none">
+        <option value="ALL">All 24 Cities</option>
+      </select>
+      <select id="ledger-category" onchange="renderLedger()" class="h-9 px-3 rounded-xl t-soft border text-xs t-heading focus:outline-none">
+        <option value="ALL">All Categories</option>
+      </select>
+      <select id="ledger-status" onchange="renderLedger()" class="h-9 px-3 rounded-xl t-soft border text-xs t-heading focus:outline-none">
+        <option value="ALL">All Statuses</option>
+        <option value="Reported">Reported</option>
+        <option value="Verified">Verified</option>
+        <option value="Dispatched">Dispatched</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+      <select id="ledger-sort" onchange="renderLedger()" class="h-9 px-3 rounded-xl t-soft border text-xs t-heading focus:outline-none">
+        <option value="recent">Sort: Recent</option>
+        <option value="likes">Sort: Most Liked</option>
+        <option value="severity">Sort: Severity</option>
+      </select>
+    </div>
+
+    <!-- Responsive Table -->
+    <div class="t-surface border rounded-2xl t-shadow overflow-hidden">
+      <div class="px-5 py-3 border-b t-border flex items-center justify-between text-xs t-muted">
+        <span id="ledger-count" class="font-mono font-semibold t-heading">0 records</span>
+        <span>Click any row to open Issue Action Dossier</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="t-soft border-b t-border t-muted uppercase text-[10.5px] tracking-wider">
+              <th class="px-5 py-3 font-semibold">Report ID</th>
+              <th class="px-5 py-3 font-semibold">Locality &amp; City</th>
+              <th class="px-5 py-3 font-semibold">Issue &amp; Category</th>
+              <th class="px-5 py-3 font-semibold">Severity</th>
+              <th class="px-5 py-3 font-semibold">Status</th>
+              <th class="px-5 py-3 font-semibold">Support / Likes</th>
+              <th class="px-5 py-3 font-semibold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody" class="divide-y t-border"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ISSUE ACTION DOSSIER (SLIDE-OVER DRAWER) ==================== -->
+  <div id="dossier-backdrop" onclick="closeDrawer()" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs transition-opacity"></div>
+  <aside id="dossier-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md t-surface border-l t-shadow-float transform translate-x-full transition-transform duration-300 flex flex-col overflow-hidden">
+    <div class="h-14 px-5 border-b t-border flex items-center justify-between shrink-0">
+      <span id="drawer-id-label" class="font-mono text-xs font-semibold t-accent">EP-000</span>
+      <button onclick="closeDrawer()" class="w-8 h-8 rounded-full t-soft border flex items-center justify-center text-sm t-heading hover:border-emerald-500">✕</button>
+    </div>
+    <div id="drawer-content" class="flex-1 overflow-y-auto"></div>
+  </aside>
+
+  <!-- ==================== + REPORT ISSUE MODAL ==================== -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="t-surface border rounded-2xl w-full max-w-xl t-shadow-float overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b t-border flex items-center justify-between">
+        <div>
+          <h2 class="font-serif font-bold text-lg t-heading">Report Environmental Issue</h2>
+          <p class="text-[11px] t-muted">AI auto-tags severity &amp; checks 1.5 km Haversine duplicates in real time.</p>
+        </div>
+        <button onclick="closeReportModal()" class="w-8 h-8 rounded-full t-soft border flex items-center justify-center text-sm t-heading">✕</button>
+      </div>
+
+      <form id="report-form" onsubmit="submitReport(event)" class="p-6 space-y-4 max-h-[78vh] overflow-y-auto text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold t-heading mb-1">Category</label>
+            <select id="rep-category" onchange="runLiveAnalysis()" class="w-full h-9 px-3 rounded-xl t-soft border t-heading focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block font-semibold t-heading mb-1">City</label>
+            <select id="rep-city" onchange="onReportCityChange()" class="w-full h-9 px-3 rounded-xl t-soft border t-heading focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold t-heading mb-1">Locality / Area Name</label>
+            <input id="rep-locality" type="text" required placeholder="e.g., Bellandur Lake Gate 2" class="w-full h-9 px-3 rounded-xl t-soft border t-body focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block font-semibold t-heading mb-1">GPS Coordinates</label>
+            <div class="flex gap-1.5">
+              <input id="rep-coords" type="text" readonly class="flex-1 h-9 px-2.5 rounded-xl t-soft border font-mono text-[11px] t-muted" />
+              <button type="button" onclick="startPinPick()" class="px-3 h-9 rounded-xl bg-evergreen text-white font-semibold hover:bg-emerald-800 transition-colors shrink-0">📍 Pick Pin</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold t-heading mb-1">Issue Title</label>
+          <input id="rep-title" type="text" required oninput="runLiveAnalysis()" placeholder="e.g., Toxic chemical foam overflowing into storm drain" class="w-full h-9 px-3 rounded-xl t-soft border t-body focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block font-semibold t-heading mb-1">Detailed Description</label>
+          <textarea id="rep-desc" rows="3" required oninput="runLiveAnalysis()" placeholder="Describe hazards (keywords like toxic, chemical, dead fish, fire, hospital, smoke, sewage trigger higher AI severity)..." class="w-full p-3 rounded-xl t-soft border t-body focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <!-- Live AI Severity Auto-Tagger Box -->
+        <div class="t-soft border rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold t-heading flex items-center gap-1.5">
+              <span>⚡</span> AI Severity Auto-Tagger
+            </span>
+            <span id="ai-sev-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">Medium · 74%</span>
+          </div>
+          <div id="ai-sev-signals" class="text-[11px] t-muted">Type details above to analyze environmental hazard signals.</div>
+        </div>
+
+        <!-- Live 1.5 km Haversine Duplicate Detector Banner -->
+        <div id="dup-warning-box" class="hidden rounded-xl p-3.5 bg-amber-500/15 border border-amber-500/40 space-y-2">
+          <div class="font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+            <span>⚑</span> Potential Duplicate Detected Within 1.5 km
+          </div>
+          <div id="dup-warning-text" class="text-[11px] t-body"></div>
+          <div id="dup-warning-action"></div>
+        </div>
+
+        <!-- Photo Evidence: Preset HD or Upload -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-semibold t-heading">Photographic Evidence</label>
+            <label class="text-[11px] font-semibold t-accent cursor-pointer hover:underline">
+              Upload Photo
+              <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <div id="photo-presets" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t t-border">
+          <button type="button" onclick="closeReportModal()" class="h-9 px-4 rounded-full t-soft border font-semibold t-heading">Cancel</button>
+          <button type="submit" class="h-9 px-5 rounded-full t-btn-primary font-semibold shadow-sm">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-16 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, CATEGORIES, HD PHOTOS & SVG FALLBACKS
+    // =========================================================================
+    const CATEGORIES = [
+      'Water Pollution',
+      'Air & Smog',
+      'Illegal Dumping',
+      'Deforestation',
+      'Industrial Effluent',
+      'Noise & Heat',
+      'Drainage & Flooding'
+    ];
+
+    const STAGES = ['Reported', 'Verified', 'Dispatched', 'In Progress', 'Resolved'];
+
+    const SEV_META = {
+      Critical: { hex: '#DC2626', dot: 'bg-red-600', badge: 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30', radius: 900 },
+      High:     { hex: '#EA580C', dot: 'bg-orange-500', badge: 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30', radius: 700 },
+      Medium:   { hex: '#D97706', dot: 'bg-amber-500', badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30', radius: 520 },
+      Low:      { hex: '#16A34A', dot: 'bg-emerald-600', badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30', radius: 380 }
+    };
+
+    const CAT_PHOTOS = {
+      'Water Pollution':     'https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?auto=format&fit=crop&w=900&q=80',
+      'Air & Smog':          'https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?auto=format&fit=crop&w=900&q=80',
+      'Illegal Dumping':     'https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=900&q=80',
+      'Deforestation':       'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80',
+      'Industrial Effluent': 'https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&w=900&q=80',
+      'Noise & Heat':        'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80',
+      'Drainage & Flooding': 'https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=900&q=80'
+    };
+
+    const REGIONS = [
+      { id: 'ALL', name: 'All India', center: [22.5, 79.5], zoom: 5 },
+      { id: 'North', name: 'North', center: [28.4, 77.8], zoom: 6 },
+      { id: 'South', name: 'South', center: [13.1, 77.6], zoom: 6 },
+      { id: 'West', name: 'West', center: [20.5, 73.5], zoom: 6 },
+      { id: 'East', name: 'East', center: [22.6, 86.2], zoom: 6 },
+      { id: 'Central', name: 'Central', center: [22.6, 77.6], zoom: 6 },
+      { id: 'Northeast', name: 'Northeast', center: [26.1, 91.7], zoom: 7 }
+    ];
+
+    // Safe image fallback handler (never injects raw SVG or quotes into HTML attributes)
+    window.handleImgError = function(img) {
+      img.onerror = null;
+      const cat = (img.getAttribute('data-cat') || 'Environment').replace(/[<>&"']/g, '');
+      const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#0D2B1D"/><circle cx="300" cy="145" r="56" fill="#15803D" opacity="0.4"/><text x="300" y="242" text-anchor="middle" fill="#ECFDF5" font-family="sans-serif" font-size="22" font-weight="600">${cat}</text><text x="300" y="272" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="13">EcoPulse India Field Report</text></svg>`;
+      img.src = 'data:image/svg+xml;base64,' + btoa(svgString);
+    };
+
+    // Persist user likes in localStorage under ecopulse_likes
+    let savedLikes = new Set();
+    function loadSavedLikes() {
+      try {
+        const raw = localStorage.getItem('ecopulse_likes');
+        if (raw) savedLikes = new Set(JSON.parse(raw));
+      } catch (e) {
+        savedLikes = new Set();
+      }
+    }
+    function persistSavedLikes() {
+      try {
+        localStorage.setItem('ecopulse_likes', JSON.stringify(Array.from(savedLikes)));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. 24 MAJOR INDIAN CITIES & 280 REAL-WORLD LOCALITIES (10–16 EACH)
+    // =========================================================================
+    const CITIES = [
+      { id: 'BLR', name: 'Bengaluru', state: 'Karnataka', region: 'South', lat: 12.9716, lng: 77.5946, vx: 218, vy: 495,
+        localities: ['Bellandur Lake','Varthur','Whitefield','Koramangala','Indiranagar','Electronic City','Hebbal','Yelahanka','Jayanagar','Banashankari','Marathahalli','Peenya Industrial','HSR Layout','Rajajinagar','KR Puram','Sarjapur'] },
+      { id: 'DEL', name: 'Delhi NCR', state: 'Delhi', region: 'North', lat: 28.6139, lng: 77.2090, vx: 215, vy: 190,
+        localities: ['Anand Vihar','Okhla Landfill','Yamuna Ghat ITO','Rohini','Dwarka','Gurugram DLF','Noida Sector 62','Ghaziabad Indirapuram','Bawana','Mayapuri','Ghazipur','Wazirpur','Jahangirpuri','Vasant Kunj','Faridabad NIT','Najafgarh'] },
+      { id: 'MUM', name: 'Mumbai', state: 'Maharashtra', region: 'West', lat: 19.0760, lng: 72.8777, vx: 132, vy: 378,
+        localities: ['Mithi River Kurla','Deonar Dumping','Mahim Creek','Andheri East','Dharavi','Bandra West','Chembur','Powai Lake','Worli Seaface','Borivali SGNP','Mulund','Navi Mumbai Vashi','Thane Ghodbunder','Colaba','Versova Beach'] },
+      { id: 'CHE', name: 'Chennai', state: 'Tamil Nadu', region: 'South', lat: 13.0827, lng: 80.2707, vx: 270, vy: 492,
+        localities: ['Ennore Creek','Cooum River','Velachery','Perungudi Dump','Adyar Estuary','Ambattur','Manali Industrial','T Nagar','Sholinganallur','Pallikaranai Marsh','Guindy','Kodungaiyur','Marina Coast'] },
+      { id: 'HYD', name: 'Hyderabad', state: 'Telangana', region: 'South', lat: 17.3850, lng: 78.4867, vx: 236, vy: 408,
+        localities: ['Hussain Sagar','Musi River','Patancheru','Gachibowli','Banjara Hills','Kukatpally','Jeedimetla','Secunderabad','Madhapur','LB Nagar','Uppal','Miyapur','Shamshabad'] },
+      { id: 'PUN', name: 'Pune', state: 'Maharashtra', region: 'West', lat: 18.5204, lng: 73.8567, vx: 152, vy: 390,
+        localities: ['Mula-Mutha River','Hinjewadi','Wakad','Hadapsar','Kothrud','Pimpri-Chinchwad','Viman Nagar','Baner','Uruli Devachi','Katraj','Wagholi','Koregaon Park','Chakan'] },
+      { id: 'KOL', name: 'Kolkata', state: 'West Bengal', region: 'East', lat: 22.5726, lng: 88.3639, vx: 410, vy: 306,
+        localities: ['East Kolkata Wetlands','Dhapa Landfill','Howrah Bridge Ghat','Salt Lake','New Town','Behala','Tollygunge','Dum Dum','Park Circus','Ballygunge','Jadavpur','Garden Reach'] },
+      { id: 'AMD', name: 'Ahmedabad', state: 'Gujarat', region: 'West', lat: 23.0225, lng: 72.5714, vx: 124, vy: 298,
+        localities: ['Sabarmati Riverfront','Pirana Landfill','Naroda GIDC','Vatva Industrial','SG Highway','Chandkheda','Bopal','Maninagar','Satellite','Nikol','Odhav','Navrangpura'] },
+      { id: 'SUR', name: 'Surat', state: 'Gujarat', region: 'West', lat: 21.1702, lng: 72.8311, vx: 130, vy: 336,
+        localities: ['Tapi Riverbank','Pandesara GIDC','Sachin Industrial','Vesu','Adajan','Katargam','Varachha','Udhna','Hazira','Dumas Beach','Piplod','Bhatar'] },
+      { id: 'JAI', name: 'Jaipur', state: 'Rajasthan', region: 'North', lat: 26.9124, lng: 75.7873, vx: 186, vy: 225,
+        localities: ['Amanishah Nallah','Mansarovar','Vaishali Nagar','Sitapura Industrial','Malviya Nagar','Jhotwara','Sanganer','Vidyadhar Nagar','Tonk Road','Amer Road','Bani Park'] },
+      { id: 'LKO', name: 'Lucknow', state: 'Uttar Pradesh', region: 'North', lat: 26.8467, lng: 80.9462, vx: 282, vy: 226,
+        localities: ['Gomti Riverbank','Alambagh','Gomti Nagar','Indira Nagar','Hazratganj','Talkatora','Chinhat','Amausi','Mahanagar','Aliganj','Jankipuram'] },
+      { id: 'KOC', name: 'Kochi', state: 'Kerala', region: 'South', lat: 9.9312, lng: 76.2673, vx: 194, vy: 552,
+        localities: ['Brahmapuram','Periyar Eloor','Fort Kochi','Kakkanad','Edappally','Vyttila','Kalamassery','Mattancherry','Aluva','Tripunithura','Marine Drive'] },
+      { id: 'IND', name: 'Indore', state: 'Madhya Pradesh', region: 'Central', lat: 22.7196, lng: 75.8577, vx: 188, vy: 304,
+        localities: ['Khan River','Vijay Nagar','Palasia','Dewas Naka','Rau','Bhawarkuan','Rajwada','Sanwer Road','Super Corridor','Nipania','Khajrana'] },
+      { id: 'KAN', name: 'Kanpur', state: 'Uttar Pradesh', region: 'North', lat: 26.4499, lng: 80.3319, vx: 270, vy: 234,
+        localities: ['Jajmau Tannery','Ganga Barrage','Panki Industrial','Swaroop Nagar','Kakadeo','Govind Nagar','Kalyanpur','Kidwai Nagar','Dada Nagar','Unnao Border','Civil Lines'] },
+      { id: 'BHO', name: 'Bhopal', state: 'Madhya Pradesh', region: 'Central', lat: 23.2599, lng: 77.4126, vx: 218, vy: 294,
+        localities: ['Upper Lake Bhojtal','Shahpura','Kolar Road','Mandideep','Arera Colony','MP Nagar','Bairagarh','Govindpura','Hoshangabad Road','Habibganj','TT Nagar'] },
+      { id: 'NAG', name: 'Nagpur', state: 'Maharashtra', region: 'Central', lat: 21.1458, lng: 79.0882, vx: 248, vy: 336,
+        localities: ['Nag River','Bhandewadi Dump','Hingna MIDC','Dharampeth','Sitabuldi','Manish Nagar','Kamptee Road','Wardha Road','Trimurti Nagar','Koradi','Kalamna'] },
+      { id: 'VAD', name: 'Vadodara', state: 'Gujarat', region: 'West', lat: 22.3072, lng: 73.1812, vx: 138, vy: 312,
+        localities: ['Vishwamitri River','Nandesari GIDC','Alkapuri','Makarpura','Gotri','Waghodia','Fatehgunj','Manjalpur','Gorwa','Karelibaug','Akota'] },
+      { id: 'GUW', name: 'Guwahati', state: 'Assam', region: 'Northeast', lat: 26.1445, lng: 91.7362, vx: 472, vy: 236,
+        localities: ['Deepor Beel','Bharalu River','Dispur','Paltan Bazaar','Maligaon','Beltola','Six Mile','Jalukbari','Noonmati','Chandmari'] },
+      { id: 'CHD', name: 'Chandigarh', state: 'Chandigarh', region: 'North', lat: 30.7333, lng: 76.7794, vx: 206, vy: 148,
+        localities: ['Sukhna Lake','Dadumajra Dump','Sector 17','Industrial Area Phase 1','Manimajra','Zirakpur Border','Mohali Phase 7','Panchkula Sector 20','Sector 43','Dhanas'] },
+      { id: 'VIZ', name: 'Visakhapatnam', state: 'Andhra Pradesh', region: 'South', lat: 17.6868, lng: 83.2185, vx: 326, vy: 402,
+        localities: ['RK Beach','Gajuwaka Industrial','MVP Colony','Madhurawada','Rushikonda','Parawada Pharma','Dwaraka Nagar','Pendurthi','Scindia','Bheemili'] },
+      { id: 'PAT', name: 'Patna', state: 'Bihar', region: 'East', lat: 25.5941, lng: 85.1376, vx: 358, vy: 250,
+        localities: ['Gandhi Ghat','Kankarbagh','Boring Road','Danapur','Patliputra','Rajendra Nagar','Bailey Road','Phulwari Sharif','Didarganj','Agamkuan'] },
+      { id: 'CBE', name: 'Coimbatore', state: 'Tamil Nadu', region: 'South', lat: 11.0168, lng: 76.9558, vx: 206, vy: 530,
+        localities: ['Noyyal River','Vellalore Dump','RS Puram','Gandhipuram','Peelamedu','Singanallur Lake','Saravanampatti','Kurichi Industrial','Ukkadam','Podanur'] },
+      { id: 'BBI', name: 'Bhubaneswar', state: 'Odisha', region: 'East', lat: 20.2961, lng: 85.8245, vx: 370, vy: 352,
+        localities: ['Daya River','Patia','Saheed Nagar','Khandagiri','Chandrasekharpur','Rasulgarh','Bhuasuni Dump','Old Town','Jaydev Vihar','Nayapalli'] },
+      { id: 'TRV', name: 'Thiruvananthapuram', state: 'Kerala', region: 'South', lat: 8.5241, lng: 76.9366, vx: 206, vy: 582,
+        localities: ['Karamana River','Vilappilsala','Technopark Kazhakootam','Kowdiar','Pattom','Kovalam Coast','Veli Lake','Thampanoor','Vellayambalam','Vizhinjam'] }
+    ];
+
+    const ISSUE_TEMPLATES = {
+      'Water Pollution': [
+        'Toxic foam and untreated sewage discharge',
+        'Severe algal bloom and fish mortality observed',
+        'Contaminated stormwater runoff entering lake'
+      ],
+      'Air & Smog': [
+        'Hazardous PM2.5 spike from open waste burning',
+        'Dense industrial smoke plume near residential zone',
+        'Severe construction dust and vehicular smog'
+      ],
+      'Illegal Dumping': [
+        'Unregulated municipal and plastic waste mound',
+        'Hazardous biomedical & e-waste dumped overnight',
+        'Construction debris blocking wetland buffer'
+      ],
+      'Deforestation': [
+        'Unauthorized tree felling along greenbelt',
+        'Wetland mangrove clearing for encroachment',
+        'Loss of mature avenue canopy near transit corridor'
+      ],
+      'Industrial Effluent': [
+        'Chemical effluent discharge into open nallah',
+        'Untreated dyeing & tannery runoff detected',
+        'Foul-smelling industrial sludge seepage'
+      ],
+      'Noise & Heat': [
+        'Urban heat island spike & night-time industrial noise',
+        'Excessive generator emissions and acoustic pollution',
+        'Loss of shade cover raising street temperatures'
+      ],
+      'Drainage & Flooding': [
+        'Clogged arterial storm drain causing sewage backflow',
+        'Encroached water channel risking flash flooding',
+        'Stagnant wastewater pooling near residential blocks'
+      ]
+    };
+
+    // Deterministic pseudo-random generator for stable coordinates & data
+    function seededRand(seed) {
+      let x = Math.sin(seed * 9301 + 49297) * 233280;
+      return x - Math.floor(x);
+    }
+
+    // Build 280 locality issues + 22 realistic pre-flagged duplicate clusters
+    let issues = [];
+    function buildInitialDataset() {
+      issues = [];
+      let idCounter = 1001;
+
+      CITIES.forEach((city, cIdx) => {
+        city.localities.forEach((loc, lIdx) => {
+          const seed = cIdx * 100 + lIdx + 7;
+          const r1 = seededRand(seed);
+          const r2 = seededRand(seed + 19);
+          const r3 = seededRand(seed + 43);
+
+          // Spread localities realistically around city center (~2–10 km)
+          const angle = (lIdx / city.localities.length) * Math.PI * 2 + r1 * 0.45;
+          const distDeg = 0.022 + r2 * 0.068;
+          const lat = +(city.lat + Math.cos(angle) * distDeg).toFixed(5);
+          const lng = +(city.lng + Math.sin(angle) * distDeg).toFixed(5);
+
+          // Infer natural category for well-known hotspots
+          let cat = CATEGORIES[(cIdx + lIdx) % CATEGORIES.length];
+          const lower = loc.toLowerCase();
+          if (lower.includes('lake') || lower.includes('river') || lower.includes('creek') || lower.includes('ghat') || lower.includes('beach') || lower.includes('marsh') || lower.includes('wetland')) cat = 'Water Pollution';
+          else if (lower.includes('dump') || lower.includes('landfill') || lower.includes('brahmapuram') || lower.includes('deonar')) cat = 'Illegal Dumping';
+          else if (lower.includes('industrial') || lower.includes('gidc') || lower.includes('midc') || lower.includes('tannery') || lower.includes('pharma')) cat = 'Industrial Effluent';
+          else if (lower.includes('anand vihar') || lower.includes('vihar') || lower.includes('sector')) cat = 'Air & Smog';
+
+          const templates = ISSUE_TEMPLATES[cat];
+          const title = templates[Math.floor(r3 * templates.length)];
+
+          let severity = 'Medium';
+          if (lIdx % 5 === 0) severity = 'Critical';
+          else if (lIdx % 3 === 0) severity = 'High';
+          else if (lIdx % 4 === 1) severity = 'Low';
+
+          const status = STAGES[Math.floor(seededRand(seed + 71) * STAGES.length)];
+          const id = `EP-${idCounter++}`;
+          const isLiked = savedLikes.has(id);
+          const baseLikes = 8 + Math.floor(seededRand(seed + 89) * 176); // 8–184
+          const daysAgo = 1 + Math.floor(seededRand(seed + 101) * 14);
+
+          issues.push({
+            id,
+            cityId: city.id,
+            city: city.name,
+            state: city.state,
+            region: city.region,
+            locality: loc,
+            lat,
+            lng,
+            category: cat,
+            title,
+            description: `Citizen field report from ${loc}, ${city.name}: ${title.toLowerCase()}. Local residents flagged urgent ecological and public health risk requiring municipal verification.`,
+            severity,
+            confidence: 82 + Math.floor(r1 * 16),
+            status,
+            photo: CAT_PHOTOS[cat],
+            likes: baseLikes + (isLiked ? 1 : 0),
+            liked: isLiked,
+            reportedAt: `${daysAgo}d ago`,
+            duplicateGroupId: null,
+            notes: [
+              { time: `${daysAgo}d ago`, author: 'Citizen Reporter', text: 'Initial geo-tagged report & photo submitted.' }
+            ]
+          });
+        });
+      });
+
+      // Inject 22 realistic Duplicate Clusters (2–4 reports each, within ~0.3–1.2 km) across 18 cities
+      const clusterSpecs = [
+        { cityId: 'BLR', locIdx: 0, extra: 3 },
+        { cityId: 'BLR', locIdx: 2, extra: 2 },
+        { cityId: 'DEL', locIdx: 0, extra: 3 },
+        { cityId: 'DEL', locIdx: 1, extra: 2 },
+        { cityId: 'MUM', locIdx: 0, extra: 3 },
+        { cityId: 'MUM', locIdx: 1, extra: 2 },
+        { cityId: 'CHE', locIdx: 0, extra: 2 },
+        { cityId: 'CHE', locIdx: 3, extra: 1 },
+        { cityId: 'HYD', locIdx: 0, extra: 2 },
+        { cityId: 'PUN', locIdx: 0, extra: 2 },
+        { cityId: 'KOL', locIdx: 1, extra: 2 },
+        { cityId: 'AMD', locIdx: 1, extra: 2 },
+        { cityId: 'SUR', locIdx: 1, extra: 1 },
+        { cityId: 'JAI', locIdx: 0, extra: 2 },
+        { cityId: 'LKO', locIdx: 0, extra: 1 },
+        { cityId: 'KOC', locIdx: 0, extra: 2 },
+        { cityId: 'IND', locIdx: 0, extra: 1 },
+        { cityId: 'KAN', locIdx: 0, extra: 2 },
+        { cityId: 'BHO', locIdx: 0, extra: 1 },
+        { cityId: 'NAG', locIdx: 1, extra: 1 },
+        { cityId: 'GUW', locIdx: 0, extra: 1 },
+        { cityId: 'CBE', locIdx: 0, extra: 1 }
+      ];
+
+      clusterSpecs.forEach((spec, idx) => {
+        const cityIssues = issues.filter(i => i.cityId === spec.cityId);
+        const primary = cityIssues[spec.locIdx];
+        if (!primary) return;
+        const groupId = `DUP-${String(idx + 1).padStart(2, '0')}`;
+        primary.duplicateGroupId = groupId;
+        primary.isPrimary = true;
+
+        for (let k = 1; k <= spec.extra; k++) {
+          const offsetLat = (seededRand(idx * 17 + k) - 0.5) * 0.011; // ~0.3-0.9 km
+          const offsetLng = (seededRand(idx * 31 + k) - 0.5) * 0.011;
+          const dupId = `EP-${idCounter++}`;
+          const dupLiked = savedLikes.has(dupId);
+          issues.push({
+            id: dupId,
+            cityId: primary.cityId,
+            city: primary.city,
+            state: primary.state,
+            region: primary.region,
+            locality: `${primary.locality} (Zone ${k + 1})`,
+            lat: +(primary.lat + offsetLat).toFixed(5),
+            lng: +(primary.lng + offsetLng).toFixed(5),
+            category: primary.category,
+            title: `${primary.title} — nearby citizen alert #${k + 1}`,
+            description: `Corroborating citizen report near ${primary.locality}, ${primary.city}. Auto-flagged as duplicate within 1.5 km Haversine radius.`,
+            severity: primary.severity,
+            confidence: 88,
+            status: 'Reported',
+            photo: primary.photo,
+            likes: 8 + k * 5 + (dupLiked ? 1 : 0),
+            liked: dupLiked,
+            reportedAt: `${k}h ago`,
+            duplicateGroupId: groupId,
+            isPrimary: false,
+            notes: [{ time: `${k}h ago`, author: 'Haversine Engine', text: `Auto-linked to ${primary.id} (${groupId}).` }]
+          });
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. APP STATE & HAVERSINE UTILITY
+    // =========================================================================
+    let activeTab = 'map';
+    let selectedCityId = 'ALL';
+    let selectedRegion = 'ALL';
+    let isOfficialMode = false;
+    let mapStyle = 'satellite';
+    let explorerCollapsed = false;
+    let isPickingPin = false;
+    let selectedPhotoUrl = CAT_PHOTOS['Water Pollution'];
+    let currentDrawerId = null;
+
+    let map = null;
+    let tileLayer = null;
+    let markerLayerGroup = null;
+    let overlayLayerGroup = null;
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-full bg-evergreen text-white border border-emerald-500/40 text-xs font-medium shadow-xl pointer-events-auto view-enter';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    // =========================================================================
+    // 4. THEME (LIGHT / DARK) & ROLE SWITCHING
+    // =========================================================================
+    function initTheme() {
+      const saved = localStorage.getItem('ecopulse-theme');
+      const isDark = saved === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeUI(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('ecopulse-theme', isDark ? 'dark' : 'light');
+      updateThemeUI(isDark);
+      showToast(isDark ? 'Dark Mode enabled' : 'Light Mode enabled');
+    }
+
+    function updateThemeUI(isDark) {
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    function setOfficialMode(flag) {
+      isOfficialMode = flag;
+      const cBtn = document.getElementById('role-citizen');
+      const oBtn = document.getElementById('role-official');
+      const mBtn = document.getElementById('role-mobile-btn');
+      if (isOfficialMode) {
+        oBtn.className = 'px-3 py-1 rounded-full t-btn-primary font-semibold shadow-xs transition-all';
+        cBtn.className = 'px-3 py-1 rounded-full t-muted font-medium transition-all';
+        mBtn.textContent = 'Official';
+        showToast('Official Authority Mode active — Dispatch & Merge unlocked');
+      } else {
+        cBtn.className = 'px-3 py-1 rounded-full t-surface font-semibold t-heading shadow-xs transition-all';
+        oBtn.className = 'px-3 py-1 rounded-full t-muted font-medium transition-all';
+        mBtn.textContent = 'Citizen';
+        showToast('Switched to Citizen Mode');
+      }
+      if (currentDrawerId) openDrawer(currentDrawerId);
+      if (activeTab === 'duplicates') renderDuplicates();
+    }
+
+    function toggleOfficialMode() {
+      setOfficialMode(!isOfficialMode);
+    }
+
+    // =========================================================================
+    // 5. LEAFLET MAP INITIALIZATION & SMART ZOOM-LEVEL CLUSTERING
+    // =========================================================================
+    function initMap() {
+      map = L.map('leaflet-map', {
+        center: [22.5, 79.5],
+        zoom: 5,
+        zoomControl: false,
+        minZoom: 4,
+        maxZoom: 18
+      });
+
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+      markerLayerGroup = L.layerGroup().addTo(map);
+      overlayLayerGroup = L.layerGroup().addTo(map);
+
+      setMapStyle('satellite');
+
+      map.on('zoomend', () => renderMapLayers());
+      map.on('click', (e) => {
+        if (!isPickingPin) return;
+        const { lat, lng } = e.latlng;
+        document.getElementById('rep-coords').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        cancelPinPick(true);
+        document.getElementById('report-modal').classList.remove('hidden');
+        runLiveAnalysis();
+        showToast(`Pin set to ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+      });
+
+      renderVectorIndiaNodes();
+    }
+
+    function setMapStyle(style) {
+      mapStyle = style;
+      ['satellite', 'streets', 'terrain', 'dark', 'vector'].forEach(s => {
+        const btn = document.getElementById(`mstyle-${s}`);
+        if (btn) {
+          btn.className = s === style
+            ? 'px-3 py-1.5 rounded-full t-btn-primary transition-all'
+            : 'px-3 py-1.5 rounded-full t-muted hover:t-heading transition-all';
+        }
+      });
+
+      const vectorEl = document.getElementById('vector-india-overlay');
+      if (style === 'vector') {
+        vectorEl.classList.remove('hidden');
+        return;
+      }
+      vectorEl.classList.add('hidden');
+
+      if (tileLayer) map.removeLayer(tileLayer);
+
+      const tileUrls = {
+        satellite: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+        streets:   'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+        terrain:   'https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}',
+        dark:      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+      };
+
+      let fallbackTriggered = false;
+      tileLayer = L.tileLayer(tileUrls[style] || tileUrls.satellite, {
+        maxZoom: 19,
+        attribution: '© EcoPulse India'
+      });
+
+      tileLayer.on('tileerror', () => {
+        if (fallbackTriggered) return;
+        fallbackTriggered = true;
+        map.removeLayer(tileLayer);
+        const fallbackUrl = style === 'satellite'
+          ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+          : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+        tileLayer = L.tileLayer(fallbackUrl, { maxZoom: 18 }).addTo(map);
+      });
+
+      tileLayer.addTo(map);
+    }
+
+    function renderVectorIndiaNodes() {
+      const g = document.getElementById('vector-city-nodes');
+      if (!g) return;
+      g.innerHTML = CITIES.map(c => {
+        const count = issues.filter(i => i.cityId === c.id).length;
+        return `
+          <g class="cursor-pointer" onclick="setMapStyle('satellite'); selectCity('${c.id}');">
+            <circle cx="${c.vx}" cy="${c.vy}" r="11" fill="#22C55E" opacity="0.25" />
+            <circle cx="${c.vx}" cy="${c.vy}" r="5.5" fill="#34D399" stroke="#FFFFFF" stroke-width="1.5" />
+            <text x="${c.vx + 9}" y="${c.vy + 4}" fill="#ECFDF5" font-size="10.5" font-family="Inter" font-weight="600">${c.name} (${count})</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function getFilteredIssues() {
+      const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('filter-category')?.value || 'ALL';
+      const sev = document.getElementById('filter-severity')?.value || 'ALL';
+      const sort = document.getElementById('filter-sort')?.value || 'recent';
+      const sevRank = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+
+      const list = issues.filter(i => {
+        if (selectedCityId !== 'ALL' && i.cityId !== selectedCityId) return false;
+        if (selectedCityId === 'ALL' && selectedRegion !== 'ALL' && i.region !== selectedRegion) return false;
+        if (cat !== 'ALL' && i.category !== cat) return false;
+        if (sev !== 'ALL' && i.severity !== sev) return false;
+        if (q && !(`${i.locality} ${i.city} ${i.title} ${i.category} ${i.id}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (sort === 'likes') list.sort((a, b) => b.likes - a.likes);
+      else if (sort === 'severity') list.sort((a, b) => (sevRank[b.severity] || 0) - (sevRank[a.severity] || 0));
+      return list;
+    }
+
+    function renderMapLayers() {
+      if (!map) return;
+      markerLayerGroup.clearLayers();
+      overlayLayerGroup.clearLayers();
+
+      const filtered = getFilteredIssues();
+      const zoom = map.getZoom();
+      const showZones = document.getElementById('toggle-zones')?.checked;
+      const showDups = document.getElementById('toggle-dups')?.checked;
+      const showLabels = document.getElementById('toggle-labels')?.checked;
+
+      // National View (zoom <= 7 and no single city focused): City Cluster Beacons
+      if (zoom <= 7 && selectedCityId === 'ALL') {
+        CITIES.forEach(city => {
+          const cityList = filtered.filter(i => i.cityId === city.id);
+          if (!cityList.length) return;
+          const icon = L.divIcon({
+            className: 'leaflet-div-icon',
+            html: `<div class="city-cluster-inner"><span>${city.name}</span><span class="city-cluster-badge">${cityList.length}</span></div>`,
+            iconSize: [0, 0],
+            iconAnchor: [55, 14]
+          });
+          const m = L.marker([city.lat, city.lng], { icon }).addTo(markerLayerGroup);
+          m.on('click', () => selectCity(city.id));
+        });
+        return;
+      }
+
+      // City / Locality View: Individual Locality Pins + Impact Zones + Duplicate Links
+      if (showDups) {
+        const groups = {};
+        filtered.forEach(i => {
+          if (i.duplicateGroupId) {
+            if (!groups[i.duplicateGroupId]) groups[i.duplicateGroupId] = [];
+            groups[i.duplicateGroupId].push(i);
+          }
+        });
+        Object.values(groups).forEach(arr => {
+          if (arr.length < 2) return;
+          const primary = arr[0];
+          for (let k = 1; k < arr.length; k++) {
+            L.polyline([[primary.lat, primary.lng], [arr[k].lat, arr[k].lng]], {
+              color: '#F59E0B',
+              weight: 2.5,
+              dashArray: '6, 6',
+              opacity: 0.9
+            }).addTo(overlayLayerGroup);
+          }
+        });
+      }
+
+      filtered.forEach(item => {
+        const meta = SEV_META[item.severity] || SEV_META.Medium;
+
+        if (showZones) {
+          L.circle([item.lat, item.lng], {
+            radius: meta.radius,
+            color: meta.hex,
+            weight: 1,
+            fillColor: meta.hex,
+            fillOpacity: 0.14
+          }).addTo(overlayLayerGroup);
+        }
+
+        const icon = L.divIcon({
+          className: 'leaflet-div-icon',
+          html: `<div class="pin-outer"><span class="pin-pulse" style="background:${meta.hex}"></span><span class="pin-inner" style="background:${meta.hex}"></span></div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+
+        const marker = L.marker([item.lat, item.lng], { icon }).addTo(markerLayerGroup);
+        marker.bindTooltip(
+          `<div class="font-semibold">${item.locality}, ${item.city}</div><div class="text-[11px] opacity-80">${item.severity} · ${item.category}</div>`,
+          { direction: 'top', offset: [0, -10], className: 'eco-tooltip', permanent: !!showLabels }
+        );
+        marker.on('click', () => openDrawer(item.id));
+      });
+    }
+
+    // =========================================================================
+    // 6. FILTERS, CITY SELECTION & FIELD EXPLORER
+    // =========================================================================
+    function populateDropdowns() {
+      const cityOpts = `<option value="ALL">All India (24 Cities)</option>` +
+        CITIES.map(c => {
+          const n = issues.filter(i => i.cityId === c.id).length;
+          return `<option value="${c.id}">${c.name} (${n})</option>`;
+        }).join('');
+
+      ['top-city-select', 'filter-city', 'analytics-city-filter', 'ledger-city'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = cityOpts;
+      });
+
+      const repCity = document.getElementById('rep-city');
+      if (repCity) repCity.innerHTML = CITIES.map(c => `<option value="${c.id}">${c.name}, ${c.state}</option>`).join('');
+
+      const catOpts = `<option value="ALL">All Categories</option>` + CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('filter-category').innerHTML = catOpts;
+      document.getElementById('ledger-category').innerHTML = catOpts;
+      document.getElementById('rep-category').innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function renderRegionPills() {
+      document.getElementById('region-pills').innerHTML = REGIONS.map(r => {
+        const active = selectedRegion === r.id && selectedCityId === 'ALL';
+        return `<button onclick="selectRegion('${r.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all ${active ? 't-btn-primary' : 't-muted hover:t-heading'}">${r.name}</button>`;
+      }).join('');
+    }
+
+    function selectRegion(regionId) {
+      selectedRegion = regionId;
+      selectedCityId = 'ALL';
+      document.getElementById('top-city-select').value = 'ALL';
+      document.getElementById('filter-city').value = 'ALL';
+      const r = REGIONS.find(x => x.id === regionId) || REGIONS[0];
+      if (map) map.flyTo(r.center, r.zoom, { duration: 1.0 });
+      renderRegionPills();
+      applyFilters();
+    }
+
+    function selectCity(cityId) {
+      selectedCityId = cityId;
+      document.getElementById('top-city-select').value = cityId;
+      document.getElementById('filter-city').value = cityId;
+
+      if (cityId === 'ALL') {
+        selectedRegion = 'ALL';
+        if (map) map.flyTo([22.5, 79.5], 5, { duration: 1.0 });
+      } else {
+        const city = CITIES.find(c => c.id === cityId);
+        if (city && map) map.flyTo([city.lat, city.lng], 12, { duration: 1.1 });
+      }
+      renderRegionPills();
+      applyFilters();
+    }
+
+    function updateCityFocusCard() {
+      const card = document.getElementById('city-focus-card');
+      if (selectedCityId === 'ALL') {
+        card.classList.add('hidden');
+        return;
+      }
+      const city = CITIES.find(c => c.id === selectedCityId);
+      if (!city) return;
+      const list = issues.filter(i => i.cityId === selectedCityId);
+      const totalLikes = list.reduce((sum, i) => sum + i.likes, 0);
+      document.getElementById('focus-city-name').textContent = city.name;
+      document.getElementById('focus-city-state').textContent = city.state;
+      document.getElementById('focus-stat-total').textContent = list.length;
+      document.getElementById('focus-stat-crit').textContent = list.filter(i => i.severity === 'Critical').length;
+      document.getElementById('focus-stat-dups').textContent = list.filter(i => i.duplicateGroupId).length;
+      document.getElementById('focus-stat-prog').textContent = list.filter(i => i.status === 'In Progress').length;
+      document.getElementById('focus-stat-res').textContent = list.filter(i => i.status === 'Resolved').length;
+      document.getElementById('focus-stat-likes').textContent = totalLikes;
+      card.classList.remove('hidden');
+    }
+
+    function applyFilters() {
+      const list = getFilteredIssues();
+      const cityCount = new Set(list.map(i => i.cityId)).size;
+      document.getElementById('explorer-summary').textContent = `${list.length} reports across ${cityCount} ${cityCount === 1 ? 'city' : 'cities'}`;
+      updateCityFocusCard();
+      updateDupBadge();
+
+      const feed = document.getElementById('locality-feed');
+      feed.innerHTML = list.length ? list.slice(0, 80).map(item => `
+        <article onclick="flyToIssue('${item.id}')" class="card-hover t-surface border rounded-xl p-2.5 flex gap-3 items-start cursor-pointer">
+          <div class="w-20 h-16 rounded-lg overflow-hidden shrink-0 t-soft">
+            <img src="${item.photo}" loading="lazy" data-cat="${item.category}" onerror="handleImgError(this)" alt="${item.locality}" class="img-zoom w-full h-full object-cover" />
+          </div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${SEV_META[item.severity].badge}">${item.severity}</span>
+              <button onclick="toggleLike('${item.id}', event)" title="Same Issue? Hit Like to boost priority" class="px-2 py-0.5 rounded-full border text-[10px] font-semibold flex items-center gap-1 transition-all ${item.liked ? 't-btn-primary border-transparent like-pop' : 't-soft t-heading hover:border-emerald-500'}">
+                <span>👍</span>
+                <span class="font-mono">${item.likes}</span>
+              </button>
+            </div>
+            <div class="font-semibold text-xs t-heading truncate">${item.locality}, ${item.city}</div>
+            <div class="text-[11px] t-muted line-clamp-1">${item.title}</div>
+            <div class="flex items-center justify-between gap-1 text-[10px]">
+              <span class="font-medium t-muted">${item.status}</span>
+              ${item.duplicateGroupId ? `<span class="font-semibold text-amber-600 dark:text-amber-400">⚑ ${item.duplicateGroupId}</span>` : ''}
+            </div>
+          </div>
+        </article>
+      `).join('') : `<div class="text-center py-10 text-xs t-muted">No reports match your current filters.</div>`;
+
+      renderMapLayers();
+    }
+
+    function flyToIssue(id) {
+      const item = issues.find(i => i.id === id);
+      if (!item) return;
+      if (activeTab !== 'map') switchTab('map');
+      setMapStyle(mapStyle === 'vector' ? 'satellite' : mapStyle);
+      selectedCityId = item.cityId;
+      document.getElementById('top-city-select').value = item.cityId;
+      document.getElementById('filter-city').value = item.cityId;
+      updateCityFocusCard();
+      if (map) map.flyTo([item.lat, item.lng], 14, { duration: 1.0 });
+      openDrawer(id);
+    }
+
+    function toggleExplorer() {
+      explorerCollapsed = !explorerCollapsed;
+      document.getElementById('field-explorer').classList.toggle('hidden', explorerCollapsed);
+      document.getElementById('explorer-expand-btn').classList.toggle('hidden', !explorerCollapsed);
+    }
+
+    function toggleLayersPopover() {
+      document.getElementById('layers-popover').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 7. ISSUE ACTION DOSSIER (SLIDE-OVER DRAWER)
+    // =========================================================================
+    function openDrawer(id) {
+      const item = issues.find(i => i.id === id);
+      if (!item) return;
+      currentDrawerId = id;
+      document.getElementById('drawer-id-label').textContent = `${item.id} · ${item.city}, ${item.state}`;
+
+      const stageIdx = STAGES.indexOf(item.status);
+      const linkedDups = item.duplicateGroupId
+        ? issues.filter(x => x.duplicateGroupId === item.duplicateGroupId && x.id !== item.id)
+        : [];
+
+      document.getElementById('drawer-content').innerHTML = `
+        <div class="relative h-52 bg-evergreen overflow-hidden">
+          <img src="${item.photo}" data-cat="${item.category}" onerror="handleImgError(this)" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+          <div class="absolute bottom-3 left-4 right-4 text-white">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-white/20 backdrop-blur-sm">${item.severity} · ${item.confidence}% AI</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-medium bg-black/40">${item.category}</span>
+            </div>
+            <h2 class="font-serif font-bold text-xl leading-tight">${item.locality}</h2>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-5 text-xs">
+          <!-- Title & Meta -->
+          <div class="space-y-1">
+            <h3 class="font-semibold text-sm t-heading">${item.title}</h3>
+            <div class="font-mono text-[11px] t-muted">${item.lat.toFixed(5)}°N, ${item.lng.toFixed(5)}°E · ${item.reportedAt}</div>
+          </div>
+
+          <!-- Dedicated Same-Issue Citizen Support Banner -->
+          <div class="rounded-xl p-3.5 t-soft border flex items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="font-semibold t-heading">Facing this same issue?</div>
+              <div class="text-[11px] t-muted">Boost priority instead of filing a duplicate.</div>
+            </div>
+            <button onclick="toggleLike('${item.id}', event)" class="shrink-0 px-3.5 py-2 rounded-full border font-semibold flex items-center gap-1.5 transition-all ${item.liked ? 't-btn-primary border-transparent like-pop' : 't-surface t-heading hover:border-emerald-500'}">
+              <span>👍</span>
+              <span>${item.liked ? 'Liked' : 'Same Issue'}</span>
+              <span class="font-mono font-bold">(${item.likes})</span>
+            </button>
+          </div>
+
+          <p class="t-body leading-relaxed">${item.description}</p>
+
+          <!-- 5-Stage Civic Action Tracker -->
+          <div class="t-soft border rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold t-heading uppercase text-[10.5px] tracking-wider">Civic Action Progress</span>
+              <span class="font-semibold t-accent">${item.status}</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              ${STAGES.map((st, idx) => `
+                <div class="space-y-1 text-center">
+                  <div class="h-1.5 rounded-full ${idx <= stageIdx ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'}"></div>
+                  <div class="text-[9.5px] ${idx <= stageIdx ? 'font-semibold t-heading' : 't-muted'}">${st}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Linked Duplicate Reports -->
+          ${linkedDups.length ? `
+            <div class="rounded-xl p-4 bg-amber-500/10 border border-amber-500/30 space-y-2.5">
+              <div class="font-semibold text-amber-700 dark:text-amber-300">⚑ Linked Duplicate Reports (${linkedDups.length})</div>
+              <div class="space-y-1.5">
+                ${linkedDups.map(d => `
+                  <div onclick="flyToIssue('${d.id}')" class="flex items-center justify-between p-2 rounded-lg t-surface border cursor-pointer hover:border-amber-500">
+                    <span class="truncate pr-2 font-medium t-heading">${d.id} · ${d.locality}</span>
+                    <span class="font-mono text-[10.5px] text-amber-600 dark:text-amber-400 shrink-0">${haversineKm(item.lat, item.lng, d.lat, d.lng).toFixed(2)} km</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Authority Action Console (Official Mode) -->
+          ${isOfficialMode ? `
+            <div class="rounded-xl p-4 border-2 border-emerald-600/40 t-soft space-y-3">
+              <div class="font-semibold t-accent uppercase text-[10.5px] tracking-wider">Authority Action Console</div>
+              <div class="flex gap-2">
+                <select id="admin-status-select" class="flex-1 h-9 px-3 rounded-xl t-surface border t-heading text-xs">
+                  ${STAGES.map(st => `<option value="${st}" ${st === item.status ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+                <button onclick="updateIssueStatus('${item.id}')" class="px-4 h-9 rounded-xl t-btn-primary font-semibold">Update</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="admin-note-input" type="text" placeholder="Add official inspection / dispatch note..." class="flex-1 h-9 px-3 rounded-xl t-surface border t-body text-xs" />
+                <button onclick="addOfficialNote('${item.id}')" class="px-3.5 h-9 rounded-xl bg-evergreen text-white font-semibold">Log</button>
+              </div>
+              ${item.duplicateGroupId ? `
+                <button onclick="mergeCluster('${item.duplicateGroupId}')" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold">Merge Duplicate Cluster (${item.duplicateGroupId})</button>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="text-center p-3 rounded-xl t-soft border text-[11px] t-muted">
+              Switch to <button onclick="setOfficialMode(true)" class="font-semibold t-accent underline">Official Mode</button> to advance status or merge duplicates.
+            </div>
+          `}
+
+          <!-- Activity Log -->
+          <div class="space-y-2">
+            <div class="font-semibold t-heading uppercase text-[10.5px] tracking-wider">Action Timeline</div>
+            <div class="space-y-2">
+              ${item.notes.map(n => `
+                <div class="p-2.5 rounded-xl t-soft border space-y-0.5">
+                  <div class="flex justify-between text-[10.5px]">
+                    <span class="font-semibold t-heading">${n.author}</span>
+                    <span class="font-mono t-muted">${n.time}</span>
+                  </div>
+                  <div class="t-body">${n.text}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('dossier-backdrop').classList.remove('hidden');
+      document.getElementById('dossier-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeDrawer() {
+      currentDrawerId = null;
+      document.getElementById('dossier-backdrop').classList.add('hidden');
+      document.getElementById('dossier-drawer').classList.add('translate-x-full');
+    }
+
+    function toggleLike(id, e) {
+      if (e) e.stopPropagation();
+      const item = issues.find(i => i.id === id);
+      if (!item) return;
+      item.liked = !item.liked;
+      item.likes += item.liked ? 1 : -1;
+      if (item.liked) savedLikes.add(id);
+      else savedLikes.delete(id);
+      persistSavedLikes();
+
+      applyFilters();
+      if (currentDrawerId === id) openDrawer(id);
+      if (activeTab === 'duplicates') renderDuplicates();
+      if (activeTab === 'ledger') renderLedger();
+      if (activeTab === 'analytics') renderAnalytics();
+      showToast(item.liked ? `👍 Supported ${item.id} (${item.locality}) — priority boosted!` : `Removed support on ${item.id}`);
+    }
+
+    function likeExistingFromModal(id) {
+      const item = issues.find(i => i.id === id);
+      if (!item) return;
+      if (!item.liked) {
+        item.liked = true;
+        item.likes += 1;
+        savedLikes.add(id);
+        persistSavedLikes();
+      }
+      closeReportModal();
+      document.getElementById('report-form').reset();
+      applyFilters();
+      flyToIssue(id);
+      showToast(`👍 Added your support to ${item.id} instead of filing a duplicate!`);
+    }
+
+    function updateIssueStatus(id) {
+      const item = issues.find(i => i.id === id);
+      const newStatus = document.getElementById('admin-status-select')?.value;
+      if (!item || !newStatus) return;
+      item.status = newStatus;
+      item.notes.unshift({ time: 'Just now', author: 'Municipal Officer', text: `Status advanced to ${newStatus}.` });
+      openDrawer(id);
+      applyFilters();
+      showToast(`${item.id} updated to ${newStatus}`);
+    }
+
+    function addOfficialNote(id) {
+      const item = issues.find(i => i.id === id);
+      const input = document.getElementById('admin-note-input');
+      const txt = input?.value.trim();
+      if (!item || !txt) return;
+      item.notes.unshift({ time: 'Just now', author: 'Municipal Officer', text: txt });
+      openDrawer(id);
+      showToast('Official action note logged');
+    }
+
+    // =========================================================================
+    // 8. + REPORT ISSUE MODAL, AI AUTO-TAGGER & HAVERSINE DUPLICATE DETECTOR
+    // =========================================================================
+    function openReportModal() {
+      document.getElementById('report-modal').classList.remove('hidden');
+      onReportCityChange();
+      renderPhotoPresets();
+      runLiveAnalysis();
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    function onReportCityChange() {
+      const cid = document.getElementById('rep-city').value;
+      const city = CITIES.find(c => c.id === cid) || CITIES[0];
+      document.getElementById('rep-coords').value = `${city.lat.toFixed(5)}, ${city.lng.toFixed(5)}`;
+      runLiveAnalysis();
+    }
+
+    function startPinPick() {
+      if (activeTab !== 'map') switchTab('map');
+      closeReportModal();
+      isPickingPin = true;
+      document.getElementById('pin-pick-banner').classList.remove('hidden');
+      document.getElementById('leaflet-map').style.cursor = 'crosshair';
+    }
+
+    function cancelPinPick(silent) {
+      isPickingPin = false;
+      document.getElementById('pin-pick-banner').classList.add('hidden');
+      document.getElementById('leaflet-map').style.cursor = '';
+      if (!silent) openReportModal();
+    }
+
+    function renderPhotoPresets() {
+      const presets = Object.entries(CAT_PHOTOS).slice(0, 4);
+      document.getElementById('photo-presets').innerHTML = presets.map(([cat, url]) => `
+        <button type="button" onclick="selectPresetPhoto('${url}')" class="h-16 rounded-xl overflow-hidden border-2 transition-all ${selectedPhotoUrl === url ? 'border-emerald-600 ring-2 ring-emerald-500/30' : 't-border'}">
+          <img src="${url}" data-cat="${cat}" onerror="handleImgError(this)" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+    }
+
+    function selectPresetPhoto(url) {
+      selectedPhotoUrl = url;
+      renderPhotoPresets();
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        selectedPhotoUrl = ev.target.result;
+        showToast('Custom photo attached');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function analyzeSeverity(text, cat) {
+      const lower = text.toLowerCase();
+      const critWords = ['toxic', 'chemical', 'dead fish', 'fire', 'hospital', 'hazardous', 'oil spill', 'poison', 'emergency', 'biomedical'];
+      const highWords = ['smoke', 'sewage', 'smog', 'illegal', 'effluent', 'overflow', 'flood', 'dumping', 'foul', 'burning'];
+
+      const foundCrit = critWords.filter(w => lower.includes(w));
+      const foundHigh = highWords.filter(w => lower.includes(w));
+
+      if (foundCrit.length > 0 || cat === 'Industrial Effluent') {
+        return { severity: 'Critical', confidence: 91 + Math.min(foundCrit.length * 2, 7), signals: foundCrit.length ? foundCrit : [cat] };
+      }
+      if (foundHigh.length > 0) {
+        return { severity: 'High', confidence: 84 + Math.min(foundHigh.length * 2, 8), signals: foundHigh };
+      }
+      return { severity: 'Medium', confidence: 76, signals: ['Standard environmental alert'] };
+    }
+
+    function runLiveAnalysis() {
+      const title = document.getElementById('rep-title')?.value || '';
+      const desc = document.getElementById('rep-desc')?.value || '';
+      const cat = document.getElementById('rep-category')?.value || CATEGORIES[0];
+      const coordsStr = document.getElementById('rep-coords')?.value || '';
+
+      const ai = analyzeSeverity(`${title} ${desc}`, cat);
+      const badge = document.getElementById('ai-sev-badge');
+      badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${SEV_META[ai.severity].badge}`;
+      badge.textContent = `${ai.severity} · ${ai.confidence}%`;
+      document.getElementById('ai-sev-signals').textContent = `Detected signals: ${ai.signals.join(', ')}`;
+
+      // 1.5 km Haversine Duplicate Check
+      const parts = coordsStr.split(',').map(Number);
+      const dupBox = document.getElementById('dup-warning-box');
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        const nearby = issues.filter(i => i.category === cat && haversineKm(parts[0], parts[1], i.lat, i.lng) <= 1.5);
+        if (nearby.length) {
+          const match = nearby[0];
+          const dist = haversineKm(parts[0], parts[1], match.lat, match.lng).toFixed(2);
+          dupBox.classList.remove('hidden');
+          document.getElementById('dup-warning-text').textContent = `Matches ${match.id} (${match.locality}, ${match.city}) — ${dist} km away · ${match.likes} citizen likes.`;
+          document.getElementById('dup-warning-action').innerHTML = `
+            <button type="button" onclick="likeExistingFromModal('${match.id}')" class="w-full py-2 px-3 rounded-xl t-btn-primary font-semibold text-xs flex items-center justify-center gap-2 shadow-xs">
+              <span>👍 Hit Like on Existing Complaint (${match.id}) Instead</span>
+            </button>
+          `;
+          return;
+        }
+      }
+      dupBox.classList.add('hidden');
+    }
+
+    function submitReport(e) {
+      e.preventDefault();
+      const cat = document.getElementById('rep-category').value;
+      const cityId = document.getElementById('rep-city').value;
+      const city = CITIES.find(c => c.id === cityId) || CITIES[0];
+      const locality = document.getElementById('rep-locality').value.trim();
+      const title = document.getElementById('rep-title').value.trim();
+      const desc = document.getElementById('rep-desc').value.trim();
+      const [lat, lng] = document.getElementById('rep-coords').value.split(',').map(Number);
+
+      const ai = analyzeSeverity(`${title} ${desc}`, cat);
+      const nearby = issues.find(i => i.category === cat && haversineKm(lat, lng, i.lat, i.lng) <= 1.5);
+      let dupGroupId = null;
+      if (nearby) {
+        dupGroupId = nearby.duplicateGroupId || `DUP-${Math.floor(30 + Math.random() * 69)}`;
+        nearby.duplicateGroupId = dupGroupId;
+      }
+
+      const newIssue = {
+        id: `EP-${1001 + issues.length}`,
+        cityId: city.id,
+        city: city.name,
+        state: city.state,
+        region: city.region,
+        locality,
+        lat: isNaN(lat) ? city.lat : lat,
+        lng: isNaN(lng) ? city.lng : lng,
+        category: cat,
+        title,
+        description: desc,
+        severity: ai.severity,
+        confidence: ai.confidence,
+        status: 'Reported',
+        photo: selectedPhotoUrl || CAT_PHOTOS[cat],
+        likes: 1,
+        liked: true,
+        reportedAt: 'Just now',
+        duplicateGroupId: dupGroupId,
+        notes: [{ time: 'Just now', author: 'Citizen Reporter', text: 'Report submitted via EcoPulse Live Portal.' }]
+      };
+
+      savedLikes.add(newIssue.id);
+      persistSavedLikes();
+      issues.unshift(newIssue);
+      closeReportModal();
+      document.getElementById('report-form').reset();
+      populateDropdowns();
+      applyFilters();
+      flyToIssue(newIssue.id);
+      showToast(`Report ${newIssue.id} submitted (${ai.severity} severity)`);
+    }
+
+    // =========================================================================
+    // 9. NATIONAL IMPACT ANALYTICS VIEW
+    // =========================================================================
+    function renderAnalytics() {
+      const cityFilter = document.getElementById('analytics-city-filter')?.value || 'ALL';
+      const subset = cityFilter === 'ALL' ? issues : issues.filter(i => i.cityId === cityFilter);
+      const total = subset.length || 1;
+      const critList = subset.filter(i => i.severity === 'Critical' && i.status !== 'Resolved');
+      const resolvedCount = subset.filter(i => i.status === 'Resolved').length;
+      const dupClusterIds = new Set(subset.filter(i => i.duplicateGroupId).map(i => i.duplicateGroupId));
+      const totalLikes = subset.reduce((s, i) => s + i.likes, 0);
+
+      const cityCounts = CITIES.map(c => ({
+        name: c.name,
+        n: issues.filter(i => i.cityId === c.id).length
+      })).sort((a, b) => b.n - a.n).slice(0, 10);
+      const maxCity = cityCounts[0]?.n || 1;
+
+      document.getElementById('analytics-body').innerHTML = `
+        <!-- 5 KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
+            <div class="text-xs font-medium t-muted">Total Reports</div>
+            <div class="font-serif font-bold text-3xl t-heading mt-1">${subset.length}</div>
+            <div class="text-[11px] t-accent font-medium mt-1">${cityFilter === 'ALL' ? 'Across 24 Indian Cities' : subset[0]?.city || ''}</div>
+          </div>
+          <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
+            <div class="text-xs font-medium t-muted">Critical Alerts</div>
+            <div class="font-serif font-bold text-3xl text-red-500 mt-1">${critList.length}</div>
+            <div class="text-[11px] t-muted mt-1">Active unresolved hazards</div>
+          </div>
+          <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
+            <div class="text-xs font-medium t-muted">Citizen Likes</div>
+            <div class="font-serif font-bold text-3xl text-rose-500 mt-1">${totalLikes.toLocaleString()}</div>
+            <div class="text-[11px] t-muted mt-1">Same-issue priority boosts</div>
+          </div>
+          <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
+            <div class="text-xs font-medium t-muted">Duplicate Clusters</div>
+            <div class="font-serif font-bold text-3xl text-amber-500 mt-1">${dupClusterIds.size}</div>
+            <div class="text-[11px] t-muted mt-1">1.5 km Haversine grouped</div>
+          </div>
+          <div class="card-hover t-surface border rounded-2xl p-5 t-shadow">
+            <div class="text-xs font-medium t-muted">Resolution Rate</div>
+            <div class="font-serif font-bold text-3xl t-accent mt-1">${Math.round((resolvedCount / total) * 100)}%</div>
+            <div class="text-[11px] t-muted mt-1">${resolvedCount} verified remediations</div>
+          </div>
+        </div>
+
+        <!-- 4 Clean CSS/SVG Visualizations -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="t-surface border rounded-2xl p-6 t-shadow space-y-4">
+            <h3 class="font-serif font-bold text-lg t-heading">Category Breakdown</h3>
+            <div class="space-y-3">
+              ${CATEGORIES.map(cat => {
+                const n = subset.filter(i => i.category === cat).length;
+                const pct = Math.round((n / total) * 100);
+                return `<div class="space-y-1 text-xs">
+                  <div class="flex justify-between"><span class="font-medium t-heading">${cat}</span><span class="font-mono t-muted">${n} (${pct}%)</span></div>
+                  <div class="h-2 rounded-full t-soft overflow-hidden"><div style="width:${pct}%" class="h-full rounded-full bg-emerald-600"></div></div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="t-surface border rounded-2xl p-6 t-shadow space-y-4">
+            <h3 class="font-serif font-bold text-lg t-heading">Severity Distribution</h3>
+            <div class="space-y-3.5 pt-2">
+              ${['Critical', 'High', 'Medium', 'Low'].map(sev => {
+                const n = subset.filter(i => i.severity === sev).length;
+                const pct = Math.round((n / total) * 100);
+                return `<div class="space-y-1 text-xs">
+                  <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-2 font-medium t-heading"><span class="w-2.5 h-2.5 rounded-full ${SEV_META[sev].dot}"></span>${sev}</span>
+                    <span class="font-mono t-muted">${n} (${pct}%)</span>
+                  </div>
+                  <div class="h-2.5 rounded-full t-soft overflow-hidden"><div style="width:${pct}%; background:${SEV_META[sev].hex}" class="h-full rounded-full"></div></div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="t-surface border rounded-2xl p-6 t-shadow space-y-3.5">
+            <h3 class="font-serif font-bold text-lg t-heading">Top Affected Cities</h3>
+            <div class="space-y-2.5">
+              ${cityCounts.map(c => `
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="w-28 truncate font-medium t-heading">${c.name}</span>
+                  <div class="flex-1 h-2 rounded-full t-soft overflow-hidden"><div style="width:${Math.round((c.n / maxCity) * 100)}%" class="h-full rounded-full bg-emerald-600"></div></div>
+                  <span class="font-mono w-7 text-right t-muted">${c.n}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="t-surface border rounded-2xl p-6 t-shadow space-y-3.5">
+            <h3 class="font-serif font-bold text-lg t-heading">Civic Resolution Pipeline</h3>
+            <div class="space-y-3">
+              ${STAGES.map(st => {
+                const n = subset.filter(i => i.status === st).length;
+                const pct = Math.round((n / total) * 100);
+                return `<div class="space-y-1 text-xs">
+                  <div class="flex justify-between"><span class="font-medium t-heading">${st}</span><span class="font-mono t-accent">${n} (${pct}%)</span></div>
+                  <div class="h-2.5 rounded-full t-soft overflow-hidden"><div style="width:${pct}%" class="h-full rounded-full bg-emerald-500"></div></div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Priority Escalation Queue -->
+        <div class="t-surface border rounded-2xl p-6 t-shadow space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif font-bold text-lg t-heading">Priority Escalation Queue (Critical Unresolved)</h3>
+            <span class="text-xs font-mono font-semibold text-red-500">${critList.length} active</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${critList.slice(0, 9).map(item => `
+              <div class="card-hover t-soft border rounded-xl p-3 flex gap-3 items-center">
+                <div class="w-16 h-16 rounded-lg overflow-hidden shrink-0">
+                  <img src="${item.photo}" loading="lazy" data-cat="${item.category}" onerror="handleImgError(this)" class="img-zoom w-full h-full object-cover" />
+                </div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="font-semibold text-xs t-heading truncate">${item.locality}, ${item.city}</div>
+                  <div class="text-[11px] t-muted truncate">${item.title}</div>
+                  <div class="flex items-center gap-2.5 pt-0.5 text-[11px] font-semibold">
+                    <button onclick="flyToIssue('${item.id}')" class="t-accent hover:underline">Locate</button>
+                    <button onclick="openDrawer('${item.id}')" class="t-heading hover:underline">Dossier</button>
+                    <button onclick="toggleLike('${item.id}', event)" class="ml-auto px-2 py-0.5 rounded-full border text-[10px] ${item.liked ? 't-btn-primary border-transparent' : 't-surface t-heading'}">👍 ${item.likes}</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. DUPLICATE CLUSTERS CENTER
+    // =========================================================================
+    function getDuplicateClusters() {
+      const mapGroups = {};
+      issues.forEach(i => {
+        if (i.duplicateGroupId) {
+          if (!mapGroups[i.duplicateGroupId]) mapGroups[i.duplicateGroupId] = [];
+          mapGroups[i.duplicateGroupId].push(i);
+        }
+      });
+      return Object.entries(mapGroups).filter(([, arr]) => arr.length >= 2);
+    }
+
+    function updateDupBadge() {
+      const clusters = getDuplicateClusters();
+      const badge = document.getElementById('nav-dup-badge');
+      if (badge) badge.textContent = clusters.length;
+    }
+
+    function renderDuplicates() {
+      const clusters = getDuplicateClusters();
+      const bar = document.getElementById('dup-actions-bar');
+      bar.innerHTML = clusters.length
+        ? (isOfficialMode
+          ? `<button onclick="mergeAllClusters()" class="h-10 px-5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm">Merge All Verified Duplicates (${clusters.length})</button>`
+          : `<button onclick="setOfficialMode(true)" class="h-10 px-4 rounded-full t-soft border text-xs font-semibold t-heading hover:border-emerald-500">Enable Official Mode to Merge →</button>`)
+        : '';
+
+      const grid = document.getElementById('duplicates-grid');
+      grid.innerHTML = clusters.length ? clusters.map(([groupId, arr]) => {
+        const primary = arr[0];
+        const dups = arr.slice(1);
+        return `
+          <div class="card-hover t-surface border rounded-2xl p-5 t-shadow space-y-4">
+            <div class="flex items-start gap-4">
+              <div class="w-24 h-20 rounded-xl overflow-hidden shrink-0 t-soft">
+                <img src="${primary.photo}" loading="lazy" data-cat="${primary.category}" onerror="handleImgError(this)" class="img-zoom w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] font-semibold t-accent">${groupId} · ${primary.city}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">${dups.length} Linked</span>
+                </div>
+                <h3 class="font-serif font-bold text-base t-heading mt-1">${primary.locality}</h3>
+                <p class="text-xs t-muted truncate">${primary.category} · ${primary.title}</p>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              ${dups.map(d => `
+                <div class="flex items-center justify-between text-xs t-soft border rounded-xl px-3 py-2">
+                  <span class="truncate pr-2 t-body">${d.id} · ${d.locality}</span>
+                  <span class="font-mono text-[11px] text-amber-600 dark:text-amber-400 shrink-0">${haversineKm(primary.lat, primary.lng, d.lat, d.lng).toFixed(2)} km</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="toggleLike('${primary.id}', event)" class="px-4 py-2 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-all ${primary.liked ? 't-btn-primary border-transparent like-pop' : 't-soft t-heading hover:border-emerald-500'}">
+                <span>👍</span>
+                <span>${primary.liked ? 'Liked' : 'Same Issue'} (${primary.likes})</span>
+              </button>
+              <button onclick="flyToIssue('${primary.id}')" class="flex-1 py-2 rounded-full t-soft border text-xs font-semibold t-heading hover:border-emerald-500">View on Map</button>
+              ${isOfficialMode ? `<button onclick="mergeCluster('${groupId}')" class="flex-1 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Merge Cluster</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="col-span-full t-surface border rounded-2xl p-10 text-center text-sm t-muted">All duplicate clusters have been consolidated.</div>`;
+    }
+
+    function mergeCluster(groupId) {
+      const arr = issues.filter(i => i.duplicateGroupId === groupId);
+      if (arr.length < 2) return;
+      const primary = arr[0];
+      const dupIds = new Set(arr.slice(1).map(x => x.id));
+      primary.likes += arr.slice(1).reduce((s, x) => s + x.likes, 0);
+      primary.duplicateGroupId = null;
+      primary.notes.unshift({ time: 'Just now', author: 'Municipal Officer', text: `Consolidated ${dupIds.size} duplicate reports into ${primary.id}.` });
+      issues = issues.filter(i => !dupIds.has(i.id));
+
+      updateDupBadge();
+      applyFilters();
+      if (activeTab === 'duplicates') renderDuplicates();
+      if (currentDrawerId === primary.id) openDrawer(primary.id);
+      else closeDrawer();
+      showToast(`Merged ${dupIds.size} duplicates into ${primary.id}`);
+    }
+
+    function mergeAllClusters() {
+      const clusters = getDuplicateClusters();
+      clusters.forEach(([gid]) => mergeCluster(gid));
+      showToast(`Consolidated all ${clusters.length} duplicate clusters`);
+    }
+
+    // =========================================================================
+    // 11. ACTION LEDGER & WORKING CSV EXPORT
+    // =========================================================================
+    function getFilteredLedger() {
+      const q = (document.getElementById('ledger-search')?.value || '').trim().toLowerCase();
+      const cid = document.getElementById('ledger-city')?.value || 'ALL';
+      const cat = document.getElementById('ledger-category')?.value || 'ALL';
+      const st = document.getElementById('ledger-status')?.value || 'ALL';
+      const sort = document.getElementById('ledger-sort')?.value || 'recent';
+      const sevRank = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+
+      const list = issues.filter(i => {
+        if (cid !== 'ALL' && i.cityId !== cid) return false;
+        if (cat !== 'ALL' && i.category !== cat) return false;
+        if (st !== 'ALL' && i.status !== st) return false;
+        if (q && !(`${i.id} ${i.locality} ${i.city} ${i.title} ${i.category}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (sort === 'likes') list.sort((a, b) => b.likes - a.likes);
+      else if (sort === 'severity') list.sort((a, b) => (sevRank[b.severity] || 0) - (sevRank[a.severity] || 0));
+      return list;
+    }
+
+    function renderLedger() {
+      const rows = getFilteredLedger();
+      document.getElementById('ledger-count').textContent = `${rows.length} records`;
+      document.getElementById('ledger-tbody').innerHTML = rows.slice(0, 120).map(i => `
+        <tr onclick="openDrawer('${i.id}')" class="ledger-row cursor-pointer">
+          <td class="px-5 py-3.5 font-mono font-semibold t-accent">${i.id}</td>
+          <td class="px-5 py-3.5">
+            <div class="font-semibold t-heading">${i.locality}</div>
+            <div class="text-[11px] t-muted">${i.city}, ${i.state}</div>
+          </td>
+          <td class="px-5 py-3.5">
+            <div class="font-medium t-body max-w-xs truncate">${i.title}</div>
+            <div class="text-[11px] t-muted">${i.category}</div>
+          </td>
+          <td class="px-5 py-3.5">
+            <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border ${SEV_META[i.severity].badge}">${i.severity}</span>
+          </td>
+          <td class="px-5 py-3.5">
+            <span class="px-2.5 py-1 rounded-full t-soft border text-[11px] font-medium t-heading">${i.status}</span>
+          </td>
+          <td class="px-5 py-3.5" onclick="event.stopPropagation()">
+            <button onclick="toggleLike('${i.id}', event)" class="px-3 py-1 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all ${i.liked ? 't-btn-primary border-transparent like-pop' : 't-soft t-heading hover:border-emerald-500'}">
+              <span>👍</span>
+              <span class="font-mono">${i.likes}</span>
+            </button>
+          </td>
+          <td class="px-5 py-3.5 text-right" onclick="event.stopPropagation()">
+            <button onclick="flyToIssue('${i.id}')" class="px-3 py-1.5 rounded-full t-soft border text-[11px] font-semibold t-heading hover:border-emerald-500">Locate →</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportLedgerCSV() {
+      const rows = getFilteredLedger();
+      const headers = ['ID', 'City', 'State', 'Locality', 'Category', 'Severity', 'Status', 'Likes', 'Latitude', 'Longitude', 'Title'];
+      const csv = [
+        headers.join(','),
+        ...rows.map(r => [r.id, r.city, r.state, r.locality, r.category, r.severity, r.status, r.likes, r.lat, r.lng, r.title]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ecopulse-india-ledger.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} records to CSV`);
+    }
+
+    // =========================================================================
+    // 12. TAB NAVIGATION & BOOTSTRAP
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      ['map', 'analytics', 'duplicates', 'ledger'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-4 py-2 rounded-full text-xs font-semibold transition-all t-btn-primary flex items-center gap-1.5'
+            : 'px-4 py-2 rounded-full text-xs font-medium transition-all t-muted hover:t-heading flex items-center gap-1.5';
+        }
+        const mbtn = document.getElementById(`mtab-${t}`);
+        if (mbtn) mbtn.className = t === tab ? 'text-xs font-semibold t-accent' : 'text-xs font-medium t-muted';
+      });
+
+      if (tab === 'map' && map) setTimeout(() => map.invalidateSize(), 120);
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'duplicates') renderDuplicates();
+      if (tab === 'ledger') renderLedger();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadSavedLikes();
+      buildInitialDataset();
+      populateDropdowns();
+      renderRegionPills();
+      initMap();
+      applyFilters();
+    });
+  </script>
+</body>
+</html>
